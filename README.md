@@ -441,6 +441,8 @@ The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-dotnet.yml_ dock
 - Transfer web service
 - Authorization Management web service
 - Microsoft SQL Server for Linux
+- GetData web service
+- Kong api gateway
 
 #### List of docker containers used in _docker-compose-demo-dotnet.yml_
 
@@ -451,13 +453,15 @@ The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-dotnet.yml_ dock
 Location of docker-compose files: 
 - back-end services using MS SQL Server: \*$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/**docker-compose-demo-dotnet.yml\***
 
-| Image name                                                                                                  | Version             | Description                                                                                  | Repository                                                              |
-| ----------------------------------------------------------------------------------------------------------- | ------------------  | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [siscc/sdmxri-nsi-maapi](https://hub.docker.com/r/siscc/sdmxri-nsi-maapi)                                   | most recent release | SDMX web service (for structure upload/download) plugged to .Stat DB based on ESTAT's NSI WS | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-sdmxri-nsi-ws   |
-| [siscc/dotstatsuite-core-transfer](https://hub.docker.com/r/siscc/dotstatsuite-core-transfer)               | most recent release | Transfer web service                                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-transfer        |
-| [siscc/dotstatsuite-core-auth-management](https://hub.docker.com/r/siscc/dotstatsuite-core-auth-management) | most recent release | Authorization Management web service                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-auth-management |
-| [siscc/dotstatsuite-dbup](https://hub.docker.com/r/siscc/dotstatsuite-dbup)                                 | most recent release | Database initialization/upgrade tool                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-data-access     |
-| [mcr.microsoft.com/mssql/server](https://hub.docker.com/_/microsoft-mssql-server)                           | 2017-latest-ubuntu  | Microsoft SQL Server for Linux                                                               | https://github.com/microsoft/mssql-docker                               |
+| Image name                                                                                                  | Version                 | Description                                                                                  | Repository                                                              |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [siscc/sdmxri-nsi-maapi](https://hub.docker.com/r/siscc/sdmxri-nsi-maapi)                                   | most recent release     | SDMX web service (for structure upload/download) plugged to .Stat DB based on ESTAT's NSI WS | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-sdmxri-nsi-ws   |
+| [siscc/dotstatsuite-core-transfer](https://hub.docker.com/r/siscc/dotstatsuite-core-transfer)               | most recent release     | Transfer web service                                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-transfer        |
+| [siscc/dotstatsuite-core-auth-management](https://hub.docker.com/r/siscc/dotstatsuite-core-auth-management) | most recent release     | Authorization Management web service                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-auth-management |
+| [siscc/dotstatsuite-dbup](https://hub.docker.com/r/siscc/dotstatsuite-dbup)                                 | most recent release     | Database initialization/upgrade tool                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-data-access     |
+| [mcr.microsoft.com/mssql/server](https://hub.docker.com/_/microsoft-mssql-server)                           | 2019-CU30-ubuntu-20.04  | Microsoft SQL Server for Linux                                                               | 
+| [siscc/dotstatsuite-core-get-data](https://hub.docker.com/r/siscc/dotstatsuite-core-get-data)               | most recent release     | GetData web service (sdmx data/availability retrieval in json/csv)                           | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-getdata         |
+| [kong](https://hub.docker.com/_/kong)                                                                       | 3.9.0                   | Kong api gateway to route traffic between nsi & getData services                             | https://github.com/Kong/kong                                            |
 >>>
 
 </details>
@@ -503,6 +507,7 @@ Further details on setting up a Gmail account for SMTP service can be found here
 > | TRANSFER_PORT            | Port of Transfer service                            | 93                                                        |
 > | AUTH_PORT                | Port of Authorization Management service            | 94                                                        |
 > | SQL_PORT                 | Port of MS SQL Server                               | 1434                                                      |
+> | GET_DATA_PORT            | Port of GetData web service                         | 2025                                                      |
 > | SQL_SERVER_HOST          | Name of the MS SQL database server host             | db (default name of MS SQL instance running in container) |
 > | STRUCT_DB_DESIGN         | Name of structure database (Design dataspace)       | DesignStructDb                                            |
 > | STRUCT_DB_DESIGN_USER    | Username for structure database (Design dataspace)  | testLoginDesignStruct                                     |
@@ -595,6 +600,8 @@ If the .Stat Suite installation is intended to be used with localhost access onl
 - NSI WS (HPR dataspace): http://localhost:82/health
 - Transfer service: http://localhost:93/health
 - Authorization Management service: http://localhost:94/health
+- getData service: http://localhost:2025/health
+- Kong api gateway: http://localhost:8100/status/ready
 
 Othwerwise please use the following pattern with using the proper hostname/ip address:
 
@@ -603,6 +610,8 @@ Othwerwise please use the following pattern with using the proper hostname/ip ad
 - NSI WS (HPR dataspace): http://[hostname_or_ip_address_of_your_server]:82/health
 - Transfer service: http://[hostname_or_ip_address_of_your_server]:93/health
 - Authorization Management service: http://[hostname_or_ip_address_of_your_server]:94/health
+- getData service: http://[hostname_or_ip_address_of_your_server]:2025/health
+- Kong api gateway: http://[hostname_or_ip_address_of_your_server]:8100/status/ready
 
 ##### Verification of NSI WS instances
 
@@ -1234,7 +1243,9 @@ The TCP ports used by default installation of .Stat Suite v8 are as follows:
 | Mongo service                     |     27017     |
 | NSI WS - Design instance          |      80       |
 | NSI WS - Release instance         |      81       |
+| NSI WS - HPR instance             |      82       |
 | Transfer service                  |      93       |
+| Kong api gateway                  |      8000     |
 | Authorization Management service  |      94       |
 | MS SQL Server                     |     1434      |
 | SMTP server port                  |      587      |
