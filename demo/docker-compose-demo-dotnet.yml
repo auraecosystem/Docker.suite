@@ -3,9 +3,8 @@ services:
     nsiws-demo-design:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-design
-        user: app
         ports:
-          - "${NSI_DESIGN_PORT}:8080"
+          - "${NSI_DESIGN_PORT}:80"
         environment:
             # Authentication configuration
             auth__enabled: ${AUTH_ENABLED}
@@ -17,13 +16,13 @@ services:
             auth__showPii: "true"
             # Authorization configuration
             mappingStore__Id__Default: "demo-design" #Dataspace id
-            authorization__baseUrl: http://auth-service:8080
+            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
             # Database configuration
             SQL_SERVER: ${SQL_SERVER_HOST}
             SQL_DATABASE: ${STRUCT_DB_DESIGN}
             SQL_USER: ${STRUCT_DB_DESIGN_USER}
             SQL_PASSWORD: ${STRUCT_DB_DESIGN_PWD}
-            SQL_PROVIDER: Microsoft.Data.SqlClient
+            SQL_PROVIDER: System.Data.SqlClient
             # Dissemination database configuration
             disseminationDbConnection__dbType: SqlServer
             disseminationDbConnection__connectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
@@ -51,9 +50,8 @@ services:
     nsiws-demo-release:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-release
-        user: app
         ports:
-          - "${NSI_RELEASE_PORT}:8080"
+          - "${NSI_RELEASE_PORT}:80"
         environment:
             # Authentication configuration
             auth__enabled: ${AUTH_ENABLED}
@@ -65,13 +63,13 @@ services:
             auth__showPii: "true"
             # Authorization configuration
             mappingStore__Id__Default: "demo-release" #Dataspace id
-            authorization__baseUrl: http://auth-service:8080
+            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
             # Database configuration
             SQL_SERVER: ${SQL_SERVER_HOST}
             SQL_DATABASE: ${STRUCT_DB_RELEASE}
             SQL_USER: ${STRUCT_DB_RELEASE_USER}
             SQL_PASSWORD: ${STRUCT_DB_RELEASE_PWD}
-            SQL_PROVIDER: Microsoft.Data.SqlClient
+            SQL_PROVIDER: System.Data.SqlClient
             # Dissemination database configuration
             disseminationDbConnection__dbType: SqlServer
             disseminationDbConnection__connectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
@@ -100,7 +98,7 @@ services:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-hpr
         ports:
-          - "${NSI_HPR_PORT}:8080"
+          - "${NSI_HPR_PORT}:80"
         environment:
             # Authentication configuration
             auth__enabled: ${AUTH_ENABLED}
@@ -112,13 +110,13 @@ services:
             auth__showPii: "true"
             # Authorization configuration
             mappingStore__Id__Default: "demo-hpr" #Dataspace id
-            authorization__baseUrl: http://auth-service:8080
+            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
             # Database configuration
             SQL_SERVER: ${SQL_SERVER_HOST}
             SQL_DATABASE: ${STRUCT_DB_HPR}
             SQL_USER: ${STRUCT_DB_HPR_USER}
             SQL_PASSWORD: ${STRUCT_DB_HPR_PWD}
-            SQL_PROVIDER: Microsoft.Data.SqlClient
+            SQL_PROVIDER: System.Data.SqlClient
             # Dissemination database configuration
             disseminationDbConnection__dbType: SqlServer
             disseminationDbConnection__connectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
@@ -195,7 +193,7 @@ services:
         volumes:
           - "./logs:/app/logs"
         ports:
-          - "${TRANSFER_PORT}:8080"
+          - "${TRANSFER_PORT}:80"
         depends_on:
           dbup-data-design:
             condition: service_completed_successfully
@@ -231,7 +229,7 @@ services:
         volumes:
           - "./logs:/app/logs"
         ports:
-          - "${AUTH_PORT}:8080"
+          - "${AUTH_PORT}:80"
         depends_on:
           dbup-common:
             condition: service_completed_successfully          
