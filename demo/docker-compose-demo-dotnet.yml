@@ -56,14 +56,20 @@ services:
             Tenants__0__DataSpaces__0__SDMXStructureRegistryBaseUrl: http://nsiws-demo-hpr:8080
             Tenants__0__DataSpaces__0__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
             Tenants__0__DataSpaces__0__DatabaseCommandTimeoutInSec: 3600
+            Tenants__0__DataSpaces__0__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            Tenants__0__DataSpaces__0__MAXDOPDataDatabaseQuery: 8
             Tenants__0__DataSpaces__1__Id: demo-release
             Tenants__0__DataSpaces__1__SDMXStructureRegistryBaseUrl: http://nsiws-demo-release:8080
             Tenants__0__DataSpaces__1__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
             Tenants__0__DataSpaces__1__DatabaseCommandTimeoutInSec: 3600
+            Tenants__0__DataSpaces__1__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            Tenants__0__DataSpaces__1__MAXDOPDataDatabaseQuery: 8
             Tenants__0__DataSpaces__2__Id: demo-design
             Tenants__0__DataSpaces__2__SDMXStructureRegistryBaseUrl: http://nsiws-demo-design:8080
             Tenants__0__DataSpaces__2__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
             Tenants__0__DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
+            Tenants__0__DataSpaces__2__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            Tenants__0__DataSpaces__2__MAXDOPDataDatabaseQuery: 8
         depends_on:
           - nsiws-demo-design
           - nsiws-demo-release
