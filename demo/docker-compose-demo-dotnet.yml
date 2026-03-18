@@ -70,11 +70,6 @@ services:
             Tenants__0__DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
             Tenants__0__DataSpaces__2__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             Tenants__0__DataSpaces__2__MAXDOPDataDatabaseQuery: 8
-        depends_on:
-          - nsiws-demo-design
-          - nsiws-demo-release
-          - nsiws-demo-hpr
-          - transfer-service
         volumes:
           - "./logs:/app/logs"
         ports:
