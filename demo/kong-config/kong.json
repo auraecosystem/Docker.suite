@@ -5,7 +5,7 @@
 	{
       "name": "nsi-service",
 	  "host": "placeholder",
-      "port": 8080,
+      "port": 80,
       "protocol": "http",
       "retries": 0,	  
       "read_timeout": 3600000,
@@ -38,7 +38,7 @@
 				"kong.ctx.shared.host_lookup[\"hpr\"]=\"nsiws-demo-hpr\"",
 				"kong.ctx.shared.host_lookup[\"release\"]=\"nsiws-demo-release\"",
 				"kong.ctx.shared.host_lookup[\"design\"]=\"nsiws-demo-design\"",
-				"kong.service.set_target(kong.ctx.shared.host_lookup[kong.request.get_uri_captures().named.dataspace], 8080)"
+				"kong.service.set_target(kong.ctx.shared.host_lookup[kong.request.get_uri_captures().named.dataspace], 80)"
 			]
 		  }
 		},
