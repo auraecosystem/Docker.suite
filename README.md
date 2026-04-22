@@ -69,6 +69,10 @@ Start the docker services with the following command:
 $ ./start-sqlserver.sh
 ```
 
+##### macOS Apple Silicon (arm64)
+
+On Apple Silicon, `start.sh` uses the native platform by default.
+
 On **Linux** systems the execution of this script may require _elevated privilege_.
 In this case please start the script with 'sudo' command as follows:
 
