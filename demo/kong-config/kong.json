@@ -68,7 +68,7 @@
       "routes": [
         {
           "name": "ds-data-route",
-          "expression": "http.queries.dimensionAtObservation == \"AllDimensions\" && (http.headers.accept ~ \"application/vnd\\\\.sdmx\\\\.data\\\\+(json|csv)\" || http.queries.format == \"jsondata\" || http.queries.format == \"json-data-2.0.0\" || http.queries.format == \"csv-data-2.0.0\" || http.queries.format == \"csvfilewithlabels\" || http.queries.format == \"csv\" || http.queries.format == \"csvfile\") && http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/data/.+)\"#",
+          "expression": "(http.headers.accept ~ \"application/vnd\\\\.sdmx\\\\.data\\\\+(json|csv)\" || http.queries.format == \"jsondata\" || http.queries.format == \"json-data-2.0.0\" || http.queries.format == \"csv-data-2.0.0\" || http.queries.format == \"csvfilewithlabels\" || http.queries.format == \"csv\" || http.queries.format == \"csvfile\") && http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/data/.+)\"#",
           "strip_path": false,
 		  "priority": 90
         },
