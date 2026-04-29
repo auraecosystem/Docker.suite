@@ -6,6 +6,9 @@ services:
         user: kong
         environment:
           KONG_DATABASE: off
+          KONG_NGINX_PROXY_PROXY_BUFFERING: "off"
+          KONG_NGINX_PROXY_PROXY_REQUEST_BUFFERING: "off"
+          KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: "1m"          
           KONG_ROUTER_FLAVOR: expressions
           KONG_PROXY_LISTEN: "${KONG_PROXY_LISTEN:-0.0.0.0:8000}"
           KONG_ADMIN_LISTEN: "${KONG_ADMIN_LISTEN:-0.0.0.0:8001}"
@@ -47,7 +50,7 @@ services:
         image: siscc/dotstatsuite-core-get-data:${GET_DATA_IMAGE_TAG}
         container_name: get-data
         environment:
-            Serilog__MinimumLevel__Default: Information
+            Serilog__MinimumLevel__Default: ${Serilog__MinimumLevel__Default:-Information}
             ServiceId: getData
             DefaultTenantId: demo-tenant
             Tenants__0__Id: demo-tenant
