@@ -47,6 +47,7 @@ services:
         image: siscc/dotstatsuite-core-get-data:${GET_DATA_IMAGE_TAG}
         container_name: get-data
         environment:
+            Serilog__MinimumLevel__Default: Information
             ServiceId: getData
             DefaultTenantId: demo-tenant
             Tenants__0__Id: demo-tenant
