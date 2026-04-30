@@ -51,6 +51,8 @@ services:
         container_name: get-data
         environment:
             Serilog__MinimumLevel__Default: ${Serilog__MinimumLevel__Default:-Information}
+            MemoryCacheSettings__SlidingExpiration: ${MemoryCacheSettings__SlidingExpiration:-01:00:00}
+            MemoryCacheSettings__AbsoluteExpirationRelativeToNow: ${MemoryCacheSettings__AbsoluteExpirationRelativeToNow:-1.00:00:00}
             ServiceId: getData
             DefaultTenantId: demo-tenant
             Tenants__0__Id: demo-tenant
