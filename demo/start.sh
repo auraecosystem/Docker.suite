@@ -22,6 +22,24 @@ compose_cmd() {
    docker-compose "$@"
 }
 
+enable_nsi_debug_logging() {
+   if [ "${NSI_LOG_LEVEL:-WARN}" != "DEBUG" ]; then
+      return
+   fi
+
+   echo "Enabling DEBUG log level in NSI web services"
+   for container in nsiws-demo-design nsiws-demo-release nsiws-demo-hpr; do
+      "$DOCKER_BIN" exec -u 0 "$container" sh -c '
+         if [ -f /app/config/log4net.config ]; then
+            sed -E -i "s#<level value=\"[A-Za-z]+\" */>#<level value=\"DEBUG\"/>#g" /app/config/log4net.config
+         fi
+      '
+   done
+
+   echo "Restarting NSI web services to apply DEBUG logging"
+   compose_cmd -f "$DOTNET_COMPOSE_FILE" restart nsiws-demo-design nsiws-demo-release nsiws-demo-hpr
+}
+
 update_env_var() {
    local key="$1"
    local value="$2"
@@ -73,6 +91,9 @@ update_env_var "KEYCLOAK_HOST" "$HOST" ".env"
 # Apply host value at HOST variable in ENV file
 update_env_var "HOST" "$HOST" ".env"
 
+# Load environment variables from .env so optional startup switches are available in this script
+source ./.env
+
 #########################
 # Start docker services #
 #########################
@@ -82,6 +103,7 @@ compose_cmd -f docker-compose-demo-keycloak.yml up -d --quiet-pull
 
 echo "Starting .Net services using" $DOTNET_COMPOSE_FILE
 compose_cmd -f "$DOTNET_COMPOSE_FILE" up -d --quiet-pull
+enable_nsi_debug_logging
 
 echo "Starting JS services"
 compose_cmd -f docker-compose-demo-js.yml up -d --quiet-pull
