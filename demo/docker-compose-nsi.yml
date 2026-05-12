@@ -1,0 +1,25 @@
+services:
+                   
+    nsiws-demo-hpr:
+      environment:
+        auth__enabled: false
+        authorization__enabled: false
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: nsiws-demo-hpr
+    
+    dbup-struct-hpr:
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: dbup-struct-hpr
+               
+    db:
+      volumes:
+        - "/mnt/tests/mssql:/var/opt/mssql/data"
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: db
+
+networks:
+  dotstat_network:
+    name: dotstat_common_network 
