@@ -1,6 +1,11 @@
 #!/bin/bash
 
+set -e
+
 DOTNET_COMPOSE_FILE="docker-compose-demo-dotnet.yml"
+KEYCLOAK_COMPOSE_PROJECT="dotstatsuite-keycloak"
+DOTNET_COMPOSE_PROJECT="dotstatsuite-dotnet"
+JS_COMPOSE_PROJECT="dotstatsuite-js"
 
 ##################
 # Initialization #
@@ -13,13 +18,33 @@ CURRENT_ARCH=$(uname -m)
 echo "OS detected: $CURRENT_OS"
 echo "Arch detected: $CURRENT_ARCH"
 DOCKER_BIN="${DOCKER_BIN:-${DOCKER_CMD:-docker}}"
+COMMON_NETWORK_NAME="dotstat_common_network"
+COMPOSE_CMD=""
 
 if [ "$CURRENT_OS" = "Darwin" ] && [ "$CURRENT_ARCH" = "arm64" ]; then
    echo "Using native platform ($CURRENT_ARCH)."
 fi
 
 compose_cmd() {
-   docker-compose "$@"
+   if [ -z "$COMPOSE_CMD" ]; then
+      if command -v docker-compose >/dev/null 2>&1; then
+         COMPOSE_CMD="docker-compose"
+      elif "$DOCKER_BIN" compose version >/dev/null 2>&1; then
+         COMPOSE_CMD="$DOCKER_BIN compose"
+      else
+         echo "Error: neither 'docker-compose' nor 'docker compose' is available."
+         return 1
+      fi
+   fi
+
+   # shellcheck disable=SC2086
+   $COMPOSE_CMD "$@"
+}
+
+ensure_common_network() {
+   if ! "$DOCKER_BIN" network inspect "$COMMON_NETWORK_NAME" >/dev/null 2>&1; then
+      "$DOCKER_BIN" network create "$COMMON_NETWORK_NAME" >/dev/null
+   fi
 }
 
 enable_nsi_debug_logging() {
@@ -37,7 +62,7 @@ enable_nsi_debug_logging() {
    done
 
    echo "Restarting NSI web services to apply DEBUG logging"
-   compose_cmd -f "$DOTNET_COMPOSE_FILE" restart nsiws-demo-design nsiws-demo-release nsiws-demo-hpr
+   compose_cmd -p "$DOTNET_COMPOSE_PROJECT" -f "$DOTNET_COMPOSE_FILE" restart nsiws-demo-design nsiws-demo-release nsiws-demo-hpr
 }
 
 update_env_var() {
@@ -54,13 +79,7 @@ update_env_var() {
 
 if [ -z "$HOST" ]; then
    #If HOST parameter is not provided, use the default hostname/address:
-
-   if [ "$CURRENT_OS" = "Darwin" ]; then
-      # Max OS X - not tested!!!
-      HOST=$(ifconfig | sed -En 's/127.0.0.1//;s/.*inet (addr:)?(([0-9]*\.){3}[0-9]*).*/\2/p' | head -1);
-   else
-      HOST="host.docker.internal"
-   fi
+   HOST="localhost"
 fi
 
 # Display the hostname/ip address that will be applied on configuration files
@@ -68,11 +87,11 @@ COLOR='\033[1;32m'
 NOCOLOR='\033[0m' # No Color
 # Remove existing configuration directory (of JavaScript services)
 if [ -d $DIR_CONFIG ]; then
-   echo -e "Delete config ? (if yes, latest one will be downloaded with the host adress: $COLOR $HOST $NOCOLOR)? (Y/N)"
+   echo -e "Delete config ? (if yes, latest one will be downloaded with the host adress: $COLOR $HOST $NOCOLOR)? (Y/n)"
    while true; do
       read -p "" yn
       case $yn in
-         [Yy]* ) bash ./scripts/download-config.sh; break;;
+         ""|[Yy]* ) bash ./scripts/download-config.sh; break;;
          [Nn]* ) break;;
          * ) echo "Please answer yes or no.";;
       esac
@@ -94,19 +113,21 @@ update_env_var "HOST" "$HOST" ".env"
 # Load environment variables from .env so optional startup switches are available in this script
 source ./.env
 
+ensure_common_network
+
 #########################
 # Start docker services #
 #########################
 
 echo "Starting Keycloak services"
-compose_cmd -f docker-compose-demo-keycloak.yml up -d --quiet-pull
+compose_cmd -p "$KEYCLOAK_COMPOSE_PROJECT" -f docker-compose-demo-keycloak.yml up -d --quiet-pull
 
 echo "Starting .Net services using" $DOTNET_COMPOSE_FILE
-compose_cmd -f "$DOTNET_COMPOSE_FILE" up -d --quiet-pull
+compose_cmd -p "$DOTNET_COMPOSE_PROJECT" -f "$DOTNET_COMPOSE_FILE" up -d --quiet-pull
 enable_nsi_debug_logging
 
 echo "Starting JS services"
-compose_cmd -f docker-compose-demo-js.yml up -d --quiet-pull
+compose_cmd -p "$JS_COMPOSE_PROJECT" -f docker-compose-demo-js.yml up -d --quiet-pull
 
 echo "Adding read access for anonymous (all) users if not yet added"
 source ./.env
