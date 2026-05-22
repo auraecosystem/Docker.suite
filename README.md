@@ -69,6 +69,10 @@ Start the docker services with the following command:
 $ ./start-sqlserver.sh
 ```
 
+##### macOS Apple Silicon (arm64)
+
+On Apple Silicon, `start.sh` uses the native platform by default.
+
 On **Linux** systems the execution of this script may require _elevated privilege_.
 In this case please start the script with 'sudo' command as follows:
 
@@ -503,7 +507,8 @@ Further details on setting up a Gmail account for SMTP service can be found here
 > | SA_PASSWORD              | Admin password of MS SQL database                   | My-Mssql-Pwd-123                                          |
 > | NSI_DESIGN_PORT          | Port of NSI WS - Design instance                    | 80                                                        |
 > | NSI_RELEASE_PORT         | Port of NSI WS - Release instance                   | 81                                                        |
-> | NSI_RELEASE_PORT         | Port of NSI WS - HPR instance                       | 82                                                        |
+> | NSI_HPR_PORT             | Port of NSI WS - HPR instance                       | 82                                                        |
+> | NSI_LOG_LEVEL            | NSI WS log level switch (WARN or DEBUG)            | WARN                                                      |
 > | TRANSFER_PORT            | Port of Transfer service                            | 93                                                        |
 > | AUTH_PORT                | Port of Authorization Management service            | 94                                                        |
 > | SQL_PORT                 | Port of MS SQL Server                               | 1434                                                      |
@@ -543,6 +548,17 @@ Further details on setting up a Gmail account for SMTP service can be found here
 
 </details>
 
+##### NSI debug logging
+
+To enable DEBUG logs for NSI WS services when starting from `demo/start.sh`, set the following variable in `demo/.env`:
+
+```sh
+NSI_LOG_LEVEL=DEBUG
+```
+
+When this flag is set, the startup script updates `/app/config/log4net.config` in the NSI containers and restarts them so DEBUG level is applied.
+NSI log files are written to `/app/logs` in containers and persisted on the host in `demo/logs`.
+
 #### Start of .Net back-end services
 
 Open a new bash (Linux) or Git Bash (Windows) terminal.
@@ -559,7 +575,7 @@ Please note that it may take a while for all the service defined in the file to 
 <details>
 <summary>Further details on what the script does</summary>
 
-> Dotnet services are started in _line 54_ in start.sh.
+> Dotnet services are started by _start.sh_.
 >
 > The script creates, starts, and attaches to containers of services defined in _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-dotnet.yml_.
 > This command also aggregates the output of each container and displays them in the terminal window.

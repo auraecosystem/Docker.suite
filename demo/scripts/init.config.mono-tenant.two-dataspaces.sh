@@ -7,6 +7,6 @@ SERVER_ADDRESS=${1:-localhost}
 CONFIG_DIR=${2:-$SCRIPT_DIR/../config}
 
 #Replace server address in JS configuration files
-$SCRIPT_DIR/replace.server.address.sh $CONFIG_DIR/configs/ $SERVER_ADDRESS localhost
+bash "$SCRIPT_DIR/replace.server.address.sh" "$CONFIG_DIR/configs/" "$SERVER_ADDRESS" localhost
 
 echo Mono tenant configuration is done.

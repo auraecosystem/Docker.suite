@@ -323,6 +323,7 @@ services:
 
     dbup-struct-design:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-design
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_DESIGN};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_DESIGN_USER} --loginPwd ${STRUCT_DB_DESIGN_PWD} --force --alterPassword
@@ -334,6 +335,7 @@ services:
 
     dbup-data-design:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-data-design
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_DESIGN_USER} --loginPwd ${DATA_DB_DESIGN_PWD} --force --alterPassword
@@ -345,6 +347,7 @@ services:
 
     dbup-struct-release:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-release
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_RELEASE};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_RELEASE_USER} --loginPwd ${STRUCT_DB_RELEASE_PWD} --force --alterPassword
@@ -356,6 +359,7 @@ services:
 
     dbup-data-release:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-data-release
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_RELEASE_USER} --loginPwd ${DATA_DB_RELEASE_PWD} --force --alterPassword
@@ -367,6 +371,7 @@ services:
 
     dbup-struct-hpr:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-hpr
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_HPR};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_HPR_USER} --loginPwd ${STRUCT_DB_HPR_PWD} --force --alterPassword
@@ -378,6 +383,7 @@ services:
 
     dbup-data-hpr:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-data-hpr
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_HPR_USER} --loginPwd ${DATA_DB_HPR_PWD} --force --alterPassword
@@ -389,6 +395,7 @@ services:
 
     dbup-common:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-common
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --commonDb --loginName ${COMMON_DB_USER} --loginPwd ${COMMON_DB_PWD} --force --alterPassword --ROloginName ${COMMON_DB_RO_USER} --ROloginPwd ${COMMON_DB_RO_PWD}
