@@ -92,6 +92,10 @@ If you want to make your demo installation accessible from other computers (e.g.
 $ ./start-sqlserver.sh dotstat-demo.myorganization.org
 ```
 
+When `demo/config` already exists, `start.sh` asks whether it should refresh the downloaded config files.
+The default is **No**: pressing Enter keeps existing files, and if no input is provided within 5 seconds it also continues with **No**.
+Only `y`/`Y` refreshes the config by running `scripts/download-config.sh`.
+
 <details>
 <summary>Alternative start options for MS SQL Server back-end</summary>
 

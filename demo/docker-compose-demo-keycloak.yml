@@ -55,5 +55,4 @@ services:
 
 networks:
   dotstat_network:
-    external: true
     name: dotstat_common_network
