@@ -2,12 +2,21 @@
 
 set -e
 
-DOCKER_BIN="${DOCKER_BIN:-docker}"
+compose_cmd() {
+	if ! docker compose version >/dev/null 2>&1; then
+		echo "Error: Docker Compose v2 is required ('docker compose')."
+		return 1
+	fi
 
-DOTNET_COMPOSE_FILE="docker-compose-demo-dotnet.yml"
+	docker compose "$@"
+}
 
 echo "Stopping docker containers ..."
 
-docker-compose -f docker-compose-demo-js.yml -f "$DOTNET_COMPOSE_FILE" -f docker-compose-demo-keycloak.yml down
+compose_cmd \
+	-f docker-compose-demo-js.yml \
+	-f docker-compose-demo-dotnet.yml \
+	-f docker-compose-demo-keycloak.yml \
+	down
 
 echo "Docker containers stopped."

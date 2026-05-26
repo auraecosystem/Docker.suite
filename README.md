@@ -80,9 +80,7 @@ In this case please start the script with 'sudo' command as follows:
 $ sudo ./start-sqlserver.sh
 ```
 
-When the script is executed without a parameter then it starts the services to run locally on your machine:
-
-- On Windows and Linux the following hostname is used: localhost
+When the script is executed without a parameter then it starts the services to run locally on your machine and uses `localhost` for all generated URLs.
 
 The actually used hostname/ip address highlighted in green is shown in the 2nd line of the log written by the script:
 
@@ -93,6 +91,10 @@ If you want to make your demo installation accessible from other computers (e.g.
 ```sh
 $ ./start-sqlserver.sh dotstat-demo.myorganization.org
 ```
+
+When `demo/config` already exists, `start.sh` asks whether it should refresh the downloaded config files.
+The default is **No**: pressing Enter keeps existing files, and if no input is provided within 5 seconds it also continues with **No**.
+Only `y`/`Y` refreshes the config by running `scripts/download-config.sh`.
 
 <details>
 <summary>Alternative start options for MS SQL Server back-end</summary>
@@ -274,8 +276,8 @@ In _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-keycloak.yml_ doc
 >
 > | Image name                                                | Version | Description                                        | Official site                                   |
 > | --------------------------------------------------------- | ------- | -------------------------------------------------- | ----------------------------------------------- |
-> | [jboss/keycloak](https://hub.docker.com/r/jboss/keycloak) | 7.0.0   | [Keycloak](https://www.keycloak.org/)              | https://github.com/keycloak/keycloak-containers |
-> | [postgres](https://hub.docker.com/_/postgres)             | 12      | [PostgreSQL database](https://www.postgresql.org/) | https://github.com/docker-library/postgres      |
+> | [quay.io/keycloak/keycloak](https://www.keycloak.org/)    | 26.1.3  | [Keycloak](https://www.keycloak.org/)              | https://github.com/keycloak/keycloak            |
+> | [postgres](https://hub.docker.com/_/postgres)             | 16      | [PostgreSQL database](https://www.postgresql.org/) | https://github.com/docker-library/postgres      |
 
 </details>
 
@@ -293,8 +295,8 @@ You can leave the default values (not in production environments!) or you can ch
 >
 > | Variable             | Description                                                                        | Default value |
 > | -------------------- | ---------------------------------------------------------------------------------- | ------------- |
-> | KEYCLOAK_USER        | Admin username on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_/auth) | admin         |
-> | KEYCLOAK_PWD         | Admin password on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_/auth) | admin         |
+> | KEYCLOAK_USER        | Admin username on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_)    | admin         |
+> | KEYCLOAK_PWD         | Admin password on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_)    | admin         |
 > | KEYCLOAK_PORT        | HTTP port of Keycloak                                                              | 8080          |
 > | KEYCLOAK_DB          | Name of Keycloak's Postgres database                                               | keycloak      |
 > | KEYCLOAK_DB_USER     | Database username                                                                  | keycloak      |
@@ -313,18 +315,14 @@ Start KeyCloak service with the following command:
 $ docker compose -f ./docker-compose-demo-keycloak.yml up
 ```
 
-The keycloak container has started properly if you see the following log entry from keycloak service in the last row:
-
-```
-INFO  [org.jboss.as] (Controller Boot Thread) WFLYSRV0025: Keycloak 7.0.0 (WildFly Core 9.0.2.Final) started in 24580ms - Started 683 of 988 services (701 services are lazy, passive or on-demand)
-```
+The Keycloak container has started properly if it reports that startup is complete and the health endpoint is reachable.
 
 Please note that it may take a while for Keycloak service to start up.
 
 <details>
 <summary>Further details on what the command does</summary>
 
-> Keycloak services are started in _line 51_ in start.sh.
+> Keycloak services are started in _start.sh_.
 >
 > The script creates, starts and attaches to containers of services defined in*$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-keycloak.yml*.
 > This command also aggregates the output of each container and displays them in the terminal window.
@@ -334,7 +332,7 @@ Please note that it may take a while for Keycloak service to start up.
 > If you prefer to start containers running in the background please execute the following command instead:
 >
 > ```sh
-> $ ./docker compose -f ./docker-compose-demo-keycloak.yml up -d
+> $ docker compose -f ./docker-compose-demo-keycloak.yml up -d
 > ```
 >
 > Please note that when containers are run in the background they are executed in detached mode and their logs are not displayed in the current window.
@@ -343,7 +341,7 @@ Please note that it may take a while for Keycloak service to start up.
 > To terminate keycloak containers running in the background execute the following command:
 >
 > ```sh
-> $ ./docker compose -f ./docker-compose-demo-keycloak.yml down
+> $ docker compose -f ./docker-compose-demo-keycloak.yml down
 > ```
 
 </details>
@@ -354,51 +352,16 @@ To see if Keycloak works properly or needs additional configuration the admin pa
 
 Please open the admin page in your browser with the following link after applying the hostname or ip address of your server and the keycloak port (by default 8080):
 
-http://_[hostname_or_ip_address_of_your_server]:KEYCLOAK_PORT_/auth
+http://_[hostname_or_ip_address_of_your_server]:KEYCLOAK_PORT_
 
 Apply the hostname or IP address of your machine where the keycloak docker installation is running, e.g.:
-http://dotstat-demo.myorganization.org:8080/auth
+http://dotstat-demo.myorganization.org:8080/
 
 On the main page of Keycloak application click on _"Administration Console >"_ link and the login page should appear.
 
-<details>
-<summary>In case of <b>HTTPS required</b> message ...</summary>
+The current Keycloak image is configured for HTTP access by default, so the old `HTTPS required` workaround is no longer part of the standard demo flow.
 
-> In case of linux installation and/or not addressing your server from localhost you may see the following error message instead of the login screen: _HTTPS required_
->
-> This means that _"Require SSL"_ flag of the master realm defined in Keycloak has to be set to _"none"_ before being able to login without https.
-> To do so open **another terminal window** (bash or Git Bash) and navigate to _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/_ folder and execute the following script:
->
-> ```sh
-> $ scripts/disable-ssl.sh
-> ```
->
-> **Important!** When this script is executed **the keycloak service must be running** (launched in the other terminal window earlier).
->
-> When the script finishes, you should see the following:
->
-> ```
-> Logging into http://localhost:8080/auth as user admin of realm master
-> Done.
-> ```
->
-> <details>
-> <summary>Further details on what the script does</summary>
->   
-> > The script connects to the running Keycloak container, opens a bash terminal and executes the following commands inside the container to alter the *sslReqired* flag:
-> > 
-> > ```sh
-> > #The following commands are executed inside the container by disable-ssl.sh script
-> > cd /opt/jboss/keycloak/bin/
-> > ./kcadm.sh config credentials --server http://localhost:8080/auth --realm master --user \$KEYCLOAK_USER --password \$KEYCLOAK_PASSWORD 
-> > ./kcadm.sh update realms/master -s sslRequired=NONE"
-> > ```
->  
-> </details>
->
-> Try to open the Keycloak administration page again in your browser and this time you should see the login page.
-
-</details>
+If the login page does not appear, refresh the administration page and verify that the service is running on `http://[hostname_or_ip_address_of_your_server]:KEYCLOAK_PORT/`.
 
 On the login page enter the Keycloak admin username and password according to _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/.env_ file.
 Their default values are _"admin"_ and _"password"_.
@@ -406,7 +369,7 @@ Their default values are _"admin"_ and _"password"_.
 The Keycloak instances import the _demo_ realm upon startup from _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/realm/demo-realm.json_ file.
 The file contains definition of a realm with the following details:
 
-- The id of the realm is _demo_ (http://[hostname_or_ip_address_of_your_server]:8080/auth/admin/master/console/#/realms/demo)
+- The id of the realm is _demo_ (http://[hostname_or_ip_address_of_your_server]:8080/admin/master/console/#/realms/demo)
 - There is a client (application) defined with id _stat-suite_
 - There is a group defined in the realm: _admins_
 - There is one (application) user defined in the realm:
@@ -782,7 +745,7 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 >
 > | Variable             | Description                                                       | Default value         |
 > | -------------------- | ----------------------------------------------------------------- | --------------------- |
-> | DLM_PORT             | Port of Data Lifecycle Management service                         | 7000                  |
+> | DLM_PORT             | Port of Data Lifecycle Management service                         | 7010                  |
 > | DE_PORT              | Port of DataExplorer service                                      | 7001                  |
 > | VIEWER_PORT          | Port of Data Viewer service                                       | 7002                  |
 > | SHARE_PORT           | Port of Share service                                             | 3005                  |
@@ -816,69 +779,17 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 
 ##### Initialization of JavaScript services (monotenant with three dataspaces)
 
-Open a third terminal window (bash or Git Bash) and navigate to the _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/_ folder.
-Execute the following script to initialize a monotenant installation with three dataspaces using the sample files from the repository:
-
-```sh
-$ scripts/init.config.mono-tenant.two-dataspaces.sh
-```
-
-At the end of execution you should see the following message:
-
-```
-Done. Files updated with the following host address: localhost
-Done.
-```
-
-<details>
-<summary>Further details on what the script does</summary>
-> The script is executed in *line 38* of start.sh.
->
-> 1. The script clones the [config-data](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-config-data) git library *$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/config/ directory.
-> 3. Renames tenant folder to *default*
-> 4. Copies sample files configuration json files from *samples/mono-tenant-two-dataspaces/*
-> 5. Replaces default urls to localhost
-> 
-> You will have the following directory and file structure in *$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/config/configs* folder:
-> 
-> ```
-> ├── configs
-> │   ├── tenants.json
-> │   ├── sfs.json
-> │   ├── default
-> │   │   ├── sfs
-> │   │   |   ├── settings.json
-> │   │   ├── data-explorer
-> │   │   │   ├── i18n
-> │   │   │   │   ├── en.js
-> │   │   │   ├── settings.json
-> │   │   ├── data-lifecycle-manager
-> │   │   │   ├── i18n
-> │   │   │   │   ├── en.js
-> │   │   │   ├── settings.json
-> │   │   ├── data-viewer
-> │   │   │   ├── i18n
-> │   │   │   │   ├── en.js
-> │   │   │   ├── settings.json
-> ├── assets
-> │   ├── siscc
-> ├── i18n
-> │   ├── en.js
-> │   ├── fr.js
-> │   ├── ar.js
-> ```
-
-</details>
+The demo startup script now performs this initialization automatically. It clones the `config-data` repository into `demo/config/` when needed, refreshes the sample JSON configuration, and rewrites the URLs for the selected host.
 
 ##### Changing localhost to hostname or ip address (optional)
 
 At this point the js services are configured to be used from localhost and if you are planning to access your .Stat Suite installation from your local machine only, you can skip this section.
 
-If you want to use the services from other location then the localhost reference should be replaced to the actual hostname or ip address of the server.
+If you want to use the services from another location, replace the localhost references with the actual hostname or IP address of the server.
 To do that:
 
 - edit the .env file and replace value of HOST to the hostname/ip address of your server (to the same value used at backend config)
-- replace links pointing to localhost in _tenants.json_ and applications' _settings.json_ files. The simplest way to do that is to execute the following script from folder _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo_ (please replace **hostname_or_ip_address_of_your_server** with the actual hostname/ip address of your server):
+- replace links pointing to localhost in _tenants.json_ and applications' _settings.json_ files. The simplest way to do that is to execute the following script from folder _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo_ (please replace **hostname_or_ip_address_of_your_server** with the actual hostname/IP address of your server):
 
 ```sh
 $ scripts/replace.server.address.sh config/configs/ **hostname_or_ip_address_of_your_server** localhost
@@ -910,7 +821,6 @@ Done. Files updated with the following host address: **hostname_or_ip_address_of
 > - settings.json files:
 >   - "http://**server_address**:3004/api"
 >   - "http://**server_address**:7002"
->   - "http://**server_address**:3005/api/charts"
 >   - "http://**server_address**:3005"
 >   - "http://**server_address**:7001"
 > - tenants.json file:
@@ -1013,7 +923,7 @@ $ docker compose -f ./docker-compose-demo-js.yml up
 <details>
 <summary>Further details on what the script does</summary>
 
-> JavaScript services are started in _line 57_ in start.sh.
+> JavaScript services are started in _start.sh_.
 >
 > The script creates, starts, and attaches to containers of services defined in _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-js.yml_.
 > This command also aggregates the output of each container and displays them in the terminal window.
@@ -1042,8 +952,8 @@ $ docker compose -f ./docker-compose-demo-js.yml up
 ###### DLM
 
 When all service have started open the Data Lifecycle Manager page in a browser as follows.
-If all configurations have been done previously for localhost access you can use this link: http://localhost:7000/
-othwerwise please use the following format: http://[hostname_or_ip_address_of_your_server]:7000/
+If all configurations have been done previously for localhost access you can use this link: http://localhost:7010/
+othwerwise please use the following format: http://[hostname_or_ip_address_of_your_server]:7010/
 
 If you are requested to login, use the configured (application) user, by default _"test-admin"_ with the password _"admin"_.
 
