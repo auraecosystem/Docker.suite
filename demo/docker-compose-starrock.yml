@@ -1,0 +1,139 @@
+services:
+               
+    get-data:
+      image: siscc/dotstatsuite-core-get-data:017fc3d2
+      environment:
+        SecondaryDataBaseType: StarRocks
+        Tenants__0__DataSpaces__0__SRDotStatSuiteCoreDataDbConnectionString: Server=starrocks-fe;Port=9030;Database=hpr;User Id=root;Password=;SslMode=None;AllowUserVariables=True;AllowPublicKeyRetrieval=True;DefaultCommandTimeout=0;  
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: get-data
+        
+    nsiws-demo-hpr:
+      environment:
+        auth__enabled: false
+        authorization__enabled: false
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: nsiws-demo-hpr
+    
+    dbup-struct-hpr:
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: dbup-struct-hpr
+        
+    dbup-data-hpr:
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: dbup-data-hpr        
+               
+    db:
+      volumes:
+        - "/mnt/oecd-backup/bind/mssql:/var/opt/mssql/data"
+      extends:
+        file: docker-compose-demo-dotnet.yml
+        service: db
+        
+    starrocks-fe:
+      image: starrocks/fe-ubuntu:4.0-latest
+      hostname: starrocks-fe
+      container_name: starrocks-fe
+      user: root
+      command: |
+        bash /opt/starrocks/fe/bin/start_fe.sh --host_type FQDN
+      ports:
+        - 8030:8030
+        - 9020:9020
+        - 9030:9030
+      networks:
+        dotstat_network:
+      environment:
+        - AWS_ACCESS_KEY_ID=admin
+        - AWS_SECRET_ACCESS_KEY=password
+        - AWS_REGION=us-east-1
+      healthcheck:
+        test: 'mysql -u root -h starrocks-fe -P 9030 -e "SHOW FRONTENDS\G" |grep "Alive: true"'
+        interval: 10s
+        timeout: 5s
+        retries: 3
+      volumes:
+        - /mnt/tests/starrocks/fe/meta:/opt/starrocks/fe/meta
+        - /mnt/tests/starrocks/fe/log:/opt/starrocks/fe/log
+        - /mnt/tests/parquet:/mnt/parquet
+
+    starrocks-be:
+      image: starrocks/be-ubuntu:4.0-latest
+      command:
+        - /bin/bash
+        - -c
+        - |
+          ulimit -n 65535;
+          echo "# Enable data cache"  >> /opt/starrocks/be/conf/be.conf
+          echo "block_cache_enable = true"  >> /opt/starrocks/be/conf/be.conf
+          echo "block_cache_mem_size = 536870912" >> /opt/starrocks/be/conf/be.conf
+          echo "block_cache_disk_size = 1073741824" >> /opt/starrocks/be/conf/be.conf
+          sleep 15s
+          mysql --connect-timeout 2 -h starrocks-fe -P 9030 -u root -e "ALTER SYSTEM ADD BACKEND \"starrocks-be:9050\";"
+          bash /opt/starrocks/be/bin/start_be.sh
+      ports:
+        - 8040:8040
+      hostname: starrocks-be
+      container_name: starrocks-be
+      user: root
+      depends_on:
+        starrocks-fe:
+          condition: service_healthy
+      healthcheck:
+        test: 'mysql -u root -h starrocks-fe -P 9030 -e "SHOW BACKENDS\G" |grep "Alive: true"'
+        interval: 10s
+        timeout: 5s
+        retries: 3
+      networks:
+        dotstat_network:
+      environment:
+        - HOST_TYPE=FQDN
+        - AWS_EC2_METADATA_DISABLED=trueexot
+      volumes:
+        - /mnt/tests/starrocks/be/storage:/opt/starrocks/be/storage
+        - /mnt/tests/starrocks/be/log:/opt/starrocks/be/log
+        - /mnt/tests/parquet:/mnt/parquet        
+
+    minio:
+      image: minio/minio:RELEASE.2024-10-29T16-01-48Z
+      container_name: minio
+      environment:
+        - MINIO_ROOT_USER=admin
+        - MINIO_ROOT_PASSWORD=password
+        - MINIO_DOMAIN=minio
+      networks:
+        dotstat_network:
+          aliases:
+            - warehouse.minio
+      ports:
+        - 9001:9001
+        - 9000:9000
+      command: ["server", "/data", "--console-address", ":9001"]
+    
+    mc:
+      depends_on:
+        - minio
+      image: minio/mc:RELEASE.2024-10-29T15-34-59Z
+      container_name: mc
+      networks:
+        dotstat_network:
+      environment:
+        - AWS_ACCESS_KEY_ID=admin
+        - AWS_SECRET_ACCESS_KEY=password
+        - AWS_REGION=us-east-1
+      entrypoint: >
+        /bin/sh -c "
+        until (/usr/bin/mc config host add minio http://minio:9000 admin password) do echo '...waiting...' && sleep 1; done;
+        /usr/bin/mc rm -r --force minio/warehouse;
+        /usr/bin/mc mb minio/warehouse;
+        /usr/bin/mc policy set public minio/warehouse;
+        tail -f /dev/null
+        "
+
+networks:
+  dotstat_network:
+    name: dotstat_common_network
