@@ -4,7 +4,7 @@ services:
       image: siscc/dotstatsuite-core-get-data:017fc3d2
       environment:
         SecondaryDataBaseType: StarRocks
-        Tenants__0__DataSpaces__0__SRDotStatSuiteCoreDataDbConnectionString: Server=starrocks-fe;Port=9030;Database=hpr;User Id=root;Password=;SslMode=None;AllowUserVariables=True;AllowPublicKeyRetrieval=True;DefaultCommandTimeout=0;  
+        DataSpaces__0__SRDotStatSuiteCoreDataDbConnectionString: Server=starrocks-fe;Port=9030;Database=hpr;User Id=root;Password=;SslMode=None;AllowUserVariables=True;AllowPublicKeyRetrieval=True;DefaultCommandTimeout=0;  
       extends:
         file: docker-compose-demo-dotnet.yml
         service: get-data

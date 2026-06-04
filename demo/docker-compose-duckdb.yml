@@ -4,8 +4,8 @@ services:
       image: siscc/dotstatsuite-core-get-data:017fc3d2
       environment:
         SecondaryDataBaseType: DuckDb
-        Tenants__0__DataSpaces__0__DuckDbConfiguration__Enabled: true
-        Tenants__0__DataSpaces__0__DuckDbConfiguration__DataSource: /duckdb-data/
+        DataSpaces__0__DuckDbConfiguration__Enabled: true
+        DataSpaces__0__DuckDbConfiguration__DataSource: /duckdb-data/
       volumes:
         - "/mnt/tests/duckdb:/duckdb-data"
       extends:

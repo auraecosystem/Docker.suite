@@ -4,7 +4,7 @@ services:
       image: siscc/dotstatsuite-core-get-data:017fc3d2
       environment:
         SecondaryDataBaseType: PostgreSql
-        Tenants__0__DataSpaces__0__PgDotStatSuiteCoreDataDbConnectionString: Host=timescaledb;Port=5432;Database=HPRDataDb;Username=postgres;Password=postgres;SSL Mode=Disable;
+        DataSpaces__0__PgDotStatSuiteCoreDataDbConnectionString: Host=timescaledb;Port=5432;Database=HPRDataDb;Username=postgres;Password=postgres;SSL Mode=Disable;
       extends:
         file: docker-compose-demo-dotnet.yml
         service: get-data

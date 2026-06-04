@@ -4,7 +4,7 @@ services:
       image: siscc/dotstatsuite-core-get-data:017fc3d2
       environment:
         SecondaryDataBaseType: ClickHouse
-        Tenants__0__DataSpaces__0__CHDotStatSuiteCoreDataDbConnectionString: Host=clickhouse;Port=8123;Protocol=http;Database=hpr;Username=default;Password=password;Compression=True;UseSession=False;Timeout=120;
+        DataSpaces__0__CHDotStatSuiteCoreDataDbConnectionString: Host=clickhouse;Port=8123;Protocol=http;Database=hpr;Username=default;Password=password;Compression=True;UseSession=False;Timeout=120;
       extends:
         file: docker-compose-demo-dotnet.yml
         service: get-data
