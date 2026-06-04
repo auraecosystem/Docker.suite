@@ -1,35 +1,11 @@
 #!/bin/bash
 
-# Set default value for DATABASE_TYPE
-DATABASE_TYPE="${DATABASE_TYPE:-SqlServer}"
-
-# Convert DATABASE_TYPE to lowercase for case insensitive comparison
-DATABASE_TYPE_LOWER=$(echo "$DATABASE_TYPE" | tr '[:upper:]' '[:lower:]')
-
-# Check if the command line parameter --useMariaDb is provided, case insensitive
-for arg in "$@"; do
-    arg_lower=$(echo "$arg" | tr '[:upper:]' '[:lower:]')
-    if [ "$arg_lower" == "--usemariadb" ]; then
-        DATABASE_TYPE_LOWER="mariadb"
-    else
-        HOST=$arg
-    fi
-done
-
-# Determine which Docker Compose file to use
-if [ "$DATABASE_TYPE_LOWER" == "mariadb" ]; then
-    DOTNET_COMPOSE_FILE="docker-compose-demo-dotnet-mariadb.yml"
-else
-    DOTNET_COMPOSE_FILE="docker-compose-demo-dotnet.yml"
-    DATABASE_TYPE_LOWER="sqlserver"
-fi
-
-echo "SQL Database type set to ["$DATABASE_TYPE_LOWER"]."
+DOTNET_COMPOSE_FILE="docker-compose-demo-dotnet.yml"
 
 ##################
 # Initialization #
 ##################
-####################### HOST=$1
+HOST=$1
 DIR_CONFIG='./config'
 #determine current OS
 CURRENT_OS=$(uname -s)
@@ -65,8 +41,6 @@ if [ ! -d $DIR_CONFIG ]; then
    ./scripts/download-config.sh;
 fi
 
-read -p "Use api gateway (kong) and sdmx data service ? (Y/N)" useKong
-
 # Re-initialize js configuration
 scripts/init.config.mono-tenant.two-dataspaces.sh $HOST
 
@@ -81,7 +55,6 @@ sed -Ei "s#^HOST=.*#HOST=$HOST#g" .env
 #########################
 
 echo "Starting Keycloak services"
-#docker compose -f docker-compose-demo-keycloak.yml up -d --quiet-pull --pull always
 docker compose -f docker-compose-demo-keycloak.yml up -d --quiet-pull
 
 echo "Starting .Net services using" $DOTNET_COMPOSE_FILE
@@ -89,13 +62,6 @@ docker compose -f "$DOTNET_COMPOSE_FILE" up -d --quiet-pull
 
 echo "Starting JS services"
 docker compose -f docker-compose-demo-js.yml up -d --quiet-pull
-
-if [ $useKong = 'y' ] || [ $useKong = 'Y' ]
-then
-   echo "Starting kong"
-   docker compose -f docker-compose-demo-kong.yml up -d --quiet-pull
-   find ./config -type f -name "tenants.json" -exec sed -Ei 's#"http://'$HOST:82'#"http://'$HOST:8000'#g' {} +
-fi
 
 echo "Adding read access for anonymous (all) users if not yet added"
 source ./.env
