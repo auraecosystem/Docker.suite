@@ -8,9 +8,10 @@
 
 ## Essentials
 
-- Not a .NET solution — work here is Docker Compose YAML, `.env`, configuration,
-  and shell scripts. It spins up a full .Stat Suite environment from
-  release-tagged images.
+- Builds no application source (neither the .NET backend services nor the JS
+  frontend apps) — work here is Docker Compose YAML, `.env`, configuration, and
+  shell scripts. It spins up a full .Stat Suite environment from release-tagged
+  images.
 - Entry point is `demo/start.sh` (with `demo/docker-compose-demo-*.yml`); tear
   down with `demo/stop.sh`.
 
