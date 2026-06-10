@@ -782,7 +782,7 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 >
 > | Variable             | Description                                                       | Default value         |
 > | -------------------- | ----------------------------------------------------------------- | --------------------- |
-> | DLM_PORT             | Port of Data Lifecycle Management service                         | 7000                  |
+> | DLM_PORT             | Port of Data Lifecycle Management service                         | 7010                  |
 > | DE_PORT              | Port of DataExplorer service                                      | 7001                  |
 > | VIEWER_PORT          | Port of Data Viewer service                                       | 7002                  |
 > | SHARE_PORT           | Port of Share service                                             | 3005                  |
@@ -1042,8 +1042,8 @@ $ docker compose -f ./docker-compose-demo-js.yml up
 ###### DLM
 
 When all service have started open the Data Lifecycle Manager page in a browser as follows.
-If all configurations have been done previously for localhost access you can use this link: http://localhost:7000/
-othwerwise please use the following format: http://[hostname_or_ip_address_of_your_server]:7000/
+If all configurations have been done previously for localhost access you can use this link: http://localhost:7010/
+othwerwise please use the following format: http://[hostname_or_ip_address_of_your_server]:7010/
 
 If you are requested to login, use the configured (application) user, by default _"test-admin"_ with the password _"admin"_.
 
@@ -1249,7 +1249,7 @@ The TCP ports used by default installation of .Stat Suite v8 are as follows:
 
 | Service                           | Default value |
 | --------------------------------- | :-----------: |
-| Data Lifecycle Management service |     7000      |
+| Data Lifecycle Management service |     7010      |
 | DataExplorer service              |     7001      |
 | Data Viewer service               |     7002      |
 | Keycloak service                  |     8080      |
