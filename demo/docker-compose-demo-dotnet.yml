@@ -73,6 +73,19 @@ services:
             DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
             DataSpaces__2__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__2__MAXDOPDataDatabaseQuery: 8
+            # Authentication & authorization: enforce SDMX permissions on the data endpoints.
+            auth__enabled: ${AUTH_ENABLED}
+            auth__authority: http://keycloak:8080/realms/${KEYCLOAK_REALM}
+            auth__clientId: ${KEYCLOAK_CLIENT_ID}
+            auth__authorizationUrl: http://${KEYCLOAK_HOST}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/auth
+            auth__tokenUrl: http://${KEYCLOAK_HOST}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+            auth__scopes__0: openid
+            auth__scopes__1: profile
+            auth__scopes__2: email
+            auth__requireHttps: "false"
+            auth__validateIssuer: "false"
+            # Authorisation-Management endpoint that returns the caller's SDMX permissions
+            auth__sdmxAuthorizationUrl: http://auth-service:8080/1.1/AuthorizationRules/me
         volumes:
           - "./logs:/app/logs"
         ports:
