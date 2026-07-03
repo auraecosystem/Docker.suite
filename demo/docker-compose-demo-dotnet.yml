@@ -437,6 +437,22 @@ services:
         networks:
           - dotstat_network
 
+    seed-auth-rules:
+        image: mcr.microsoft.com/mssql/server:2019-CU30-ubuntu-20.04
+        container_name: seed-auth-rules
+        entrypoint: ["/bin/bash", "-c"]
+        command:
+          - >
+            /opt/mssql-tools18/bin/sqlcmd -C -S ${SQL_SERVER_HOST} -U ${DB_SA_USER} -P '${DB_SA_PASSWORD}'
+            -Q "INSERT INTO ${COMMON_DB}.[dbo].[AUTHORIZATIONRULES] ([USERMASK],[ISGROUP],[DATASPACE],[ARTEFACTTYPE],[ARTEFACTAGENCYID],[ARTEFACTID],[ARTEFACTVERSION],[PERMISSION],[EDITEDBY],[EDITDATE])
+            SELECT '*',0,'*',0,'*','*','*',3,'system',getdate()
+            WHERE NOT EXISTS (SELECT 1 FROM ${COMMON_DB}.[dbo].[AUTHORIZATIONRULES] WHERE [USERMASK]='*' AND [ISGROUP]=0 AND [DATASPACE]='*' AND [ARTEFACTTYPE]=0 AND [ARTEFACTAGENCYID]='*' AND [ARTEFACTID]='*' AND [ARTEFACTVERSION]='*')"
+        depends_on:
+            dbup-common:
+                condition: service_completed_successfully
+        networks:
+          - dotstat_network
+
 volumes:
   db-data:
 
