@@ -8,7 +8,8 @@ services:
           KONG_DATABASE: off
           KONG_NGINX_PROXY_PROXY_BUFFERING: "off"
           KONG_NGINX_PROXY_PROXY_REQUEST_BUFFERING: "off"
-          KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: "1m"          
+          KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: "1m"
+          KONG_NGINX_HTTP_LARGE_CLIENT_HEADER_BUFFERS: "4 16k"
           KONG_ROUTER_FLAVOR: expressions
           KONG_PROXY_LISTEN: "${KONG_PROXY_LISTEN:-0.0.0.0:8000}"
           KONG_ADMIN_LISTEN: "${KONG_ADMIN_LISTEN:-0.0.0.0:8001}"
@@ -96,6 +97,7 @@ services:
     nsiws-demo-design:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-design
+        user: app
         ports:
           - "${NSI_DESIGN_PORT}:8080"
         environment:
@@ -109,13 +111,13 @@ services:
             auth__showPii: "true"
             # Authorization configuration
             mappingStore__Id__Default: "demo-design" #Dataspace id
-            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
+            authorization__baseUrl: http://auth-service:8080
             # Database configuration
             SQL_SERVER: ${SQL_SERVER_HOST}
             SQL_DATABASE: ${STRUCT_DB_DESIGN}
             SQL_USER: ${STRUCT_DB_DESIGN_USER}
             SQL_PASSWORD: ${STRUCT_DB_DESIGN_PWD}
-            SQL_PROVIDER: System.Data.SqlClient
+            SQL_PROVIDER: Microsoft.Data.SqlClient
             # Dissemination database configuration
             disseminationDbConnection__dbType: SqlServer
             disseminationDbConnection__connectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
@@ -143,6 +145,7 @@ services:
     nsiws-demo-release:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-release
+        user: app
         ports:
           - "${NSI_RELEASE_PORT}:8080"
         environment:
@@ -156,13 +159,13 @@ services:
             auth__showPii: "true"
             # Authorization configuration
             mappingStore__Id__Default: "demo-release" #Dataspace id
-            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
+            authorization__baseUrl: http://auth-service:8080
             # Database configuration
             SQL_SERVER: ${SQL_SERVER_HOST}
             SQL_DATABASE: ${STRUCT_DB_RELEASE}
             SQL_USER: ${STRUCT_DB_RELEASE_USER}
             SQL_PASSWORD: ${STRUCT_DB_RELEASE_PWD}
-            SQL_PROVIDER: System.Data.SqlClient
+            SQL_PROVIDER: Microsoft.Data.SqlClient
             # Dissemination database configuration
             disseminationDbConnection__dbType: SqlServer
             disseminationDbConnection__connectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
@@ -203,13 +206,13 @@ services:
             auth__showPii: "true"
             # Authorization configuration
             mappingStore__Id__Default: "demo-hpr" #Dataspace id
-            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
+            authorization__baseUrl: http://auth-service:8080
             # Database configuration
             SQL_SERVER: ${SQL_SERVER_HOST}
             SQL_DATABASE: ${STRUCT_DB_HPR}
             SQL_USER: ${STRUCT_DB_HPR_USER}
             SQL_PASSWORD: ${STRUCT_DB_HPR_PWD}
-            SQL_PROVIDER: System.Data.SqlClient
+            SQL_PROVIDER: Microsoft.Data.SqlClient
             # Dissemination database configuration
             disseminationDbConnection__dbType: SqlServer
             disseminationDbConnection__connectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
