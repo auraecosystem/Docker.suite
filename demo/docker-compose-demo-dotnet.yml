@@ -1,5 +1,98 @@
 services:
 
+    kong:
+        image: kong:3.9.0
+        container_name: kong
+        user: kong
+        environment:
+          KONG_DATABASE: off
+          KONG_NGINX_PROXY_PROXY_BUFFERING: "off"
+          KONG_NGINX_PROXY_PROXY_REQUEST_BUFFERING: "off"
+          KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: "1m"          
+          KONG_ROUTER_FLAVOR: expressions
+          KONG_PROXY_LISTEN: "${KONG_PROXY_LISTEN:-0.0.0.0:8000}"
+          KONG_ADMIN_LISTEN: "${KONG_ADMIN_LISTEN:-0.0.0.0:8001}"
+          KONG_ADMIN_GUI_LISTEN: "${KONG_ADMIN_GUI_LISTEN:-0.0.0.0:8002}"
+          KONG_PROXY_ACCESS_LOG: /dev/stdout
+          KONG_PROXY_ERROR_LOG: /dev/stderr
+          KONG_ADMIN_ACCESS_LOG: /dev/stdout
+          KONG_ADMIN_ERROR_LOG: /dev/stderr
+          KONG_STATUS_ACCESS_LOG: /dev/stdout
+          KONG_DECLARATIVE_CONFIG: "/opt/kong/kong.json"
+          KONG_STATUS_LISTEN: "0.0.0.0:8100"
+          KONG_ALLOW_DEBUG_HEADER: on
+          KONG_LOG_LEVEL: warn          
+        ports:
+          # The following two environment variables default to an insecure value (0.0.0.0)
+          # according to the CIS Security test.
+          - "${KONG_INBOUND_PROXY_LISTEN:-0.0.0.0}:8000:8000/tcp"
+          # Making them mandatory but undefined, like so would be backwards-breaking:
+          # - "${KONG_INBOUND_PROXY_LISTEN?Missing inbound proxy host}:8000:8000/tcp"
+          # - "${KONG_INBOUND_SSL_PROXY_LISTEN?Missing inbound proxy ssl host}:8443:8443/tcp"
+          # Alternative is deactivating check 5.13 in the security bench, if we consider Kong's own config to be enough security here
+          - "8001:8001/tcp"
+          - "8002:8002/tcp"
+          - "8100:8100/tcp"
+        healthcheck:
+          test: [ "CMD", "kong", "health" ]
+          interval: 10s
+          timeout: 10s
+          retries: 10
+        restart: on-failure:5
+        volumes:
+          - ./kong-config:/opt/kong      
+        security_opt:
+          - no-new-privileges
+        networks:
+          - dotstat_network  
+      
+    get-data:
+        image: siscc/dotstatsuite-core-get-data:${GET_DATA_IMAGE_TAG}
+        container_name: get-data
+        environment:
+            Serilog__MinimumLevel__Default: ${Serilog__MinimumLevel__Default:-Information}
+            MemoryCacheSettings__SlidingExpiration: ${MemoryCacheSettings__SlidingExpiration:-01:00:00}
+            MemoryCacheSettings__AbsoluteExpirationRelativeToNow: ${MemoryCacheSettings__AbsoluteExpirationRelativeToNow:-1.00:00:00}
+            ServiceId: getData
+            DefaultDataSpaceId: demo-hpr
+            DataSpaces__0__Id: demo-hpr
+            DataSpaces__0__SDMXStructureRegistryBaseUrl: http://nsiws-demo-hpr:8080/rest
+            DataSpaces__0__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
+            DataSpaces__0__DatabaseCommandTimeoutInSec: 3600
+            DataSpaces__0__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            DataSpaces__0__MAXDOPDataDatabaseQuery: 8
+            DataSpaces__1__Id: demo-release
+            DataSpaces__1__SDMXStructureRegistryBaseUrl: http://nsiws-demo-release:8080/rest
+            DataSpaces__1__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
+            DataSpaces__1__DatabaseCommandTimeoutInSec: 3600
+            DataSpaces__1__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            DataSpaces__1__MAXDOPDataDatabaseQuery: 8
+            DataSpaces__2__Id: demo-design
+            DataSpaces__2__SDMXStructureRegistryBaseUrl: http://nsiws-demo-design:8080/rest
+            DataSpaces__2__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
+            DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
+            DataSpaces__2__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            DataSpaces__2__MAXDOPDataDatabaseQuery: 8
+            # Authentication & authorization: enforce SDMX permissions on the data endpoints.
+            auth__enabled: ${AUTH_ENABLED}
+            auth__authority: http://keycloak:8080/realms/${KEYCLOAK_REALM}
+            auth__clientId: ${KEYCLOAK_CLIENT_ID}
+            auth__authorizationUrl: http://${KEYCLOAK_HOST}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/auth
+            auth__tokenUrl: http://${KEYCLOAK_HOST}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+            auth__scopes__0: openid
+            auth__scopes__1: profile
+            auth__scopes__2: email
+            auth__requireHttps: "false"
+            auth__validateIssuer: "false"
+            # Authorisation-Management endpoint that returns the caller's SDMX permissions
+            auth__sdmxAuthorizationUrl: http://auth-service:8080/1.1/AuthorizationRules/me
+        volumes:
+          - "./logs:/app/logs"
+        ports:
+          - "${GET_DATA_PORT}:8080"
+        networks:
+          - dotstat_network 
+
     nsiws-demo-design:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-design
@@ -238,6 +331,7 @@ services:
 
     dbup-struct-design:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-design
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_DESIGN};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_DESIGN_USER} --loginPwd ${STRUCT_DB_DESIGN_PWD} --force --alterPassword
@@ -249,6 +343,7 @@ services:
 
     dbup-data-design:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-data-design
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_DESIGN_USER} --loginPwd ${DATA_DB_DESIGN_PWD} --force --alterPassword
@@ -260,6 +355,7 @@ services:
 
     dbup-struct-release:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-release
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_RELEASE};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_RELEASE_USER} --loginPwd ${STRUCT_DB_RELEASE_PWD} --force --alterPassword
@@ -271,6 +367,7 @@ services:
 
     dbup-data-release:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-data-release
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_RELEASE_USER} --loginPwd ${DATA_DB_RELEASE_PWD} --force --alterPassword
@@ -282,6 +379,7 @@ services:
 
     dbup-struct-hpr:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-hpr
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_HPR};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_HPR_USER} --loginPwd ${STRUCT_DB_HPR_PWD} --force --alterPassword
@@ -293,6 +391,7 @@ services:
 
     dbup-data-hpr:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-data-hpr
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_HPR_USER} --loginPwd ${DATA_DB_HPR_PWD} --force --alterPassword
@@ -304,6 +403,7 @@ services:
 
     dbup-common:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-common
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --commonDb --loginName ${COMMON_DB_USER} --loginPwd ${COMMON_DB_PWD} --force --alterPassword --ROloginName ${COMMON_DB_RO_USER} --ROloginPwd ${COMMON_DB_RO_PWD}

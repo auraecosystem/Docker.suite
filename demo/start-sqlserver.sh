@@ -1,3 +1,3 @@
 #!/bin/sh 
 
-DATABASE_TYPE=sqlserver ./start.sh $1
+DATABASE_TYPE=sqlserver bash ./start.sh "$@"
