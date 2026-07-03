@@ -49,6 +49,9 @@ services:
       
     get-data:
         image: siscc/dotstatsuite-core-get-data:${GET_DATA_IMAGE_TAG}
+        depends_on:
+            seed-auth-rules:
+                condition: service_completed_successfully
         container_name: get-data
         environment:
             Serilog__MinimumLevel__Default: ${Serilog__MinimumLevel__Default:-Information}
