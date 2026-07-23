@@ -1,5 +1,21 @@
 services:
 
+    # This is required to make the bind-mounted ./logs writable by the non-root service
+    # BusyBox is a single executable that implements a few hundred Unix commands inside itself.
+    # user (UID 1654) before the .Stat services start, so the chiseled images can write
+    # their log files on hosts that enforce POSIX ownership (e.g. Linux, where Docker
+    # creates the mount source as root:root). Harmless on Docker Desktop.
+    # NOTE: the .NET Linux images include a non-root user named app with UID 1654, and the UID is exposed as $APP_UID (APP_UID is not present in SDK images).
+    init-logs:
+        image: busybox:1.36
+        container_name: init-logs
+        user: root
+        volumes:
+          - "./logs:/logs"
+        command: ["sh", "-c", "mkdir -p /logs && chown -R 1654:1654 /logs"]
+        networks:
+          - dotstat_network
+
     kong:
         image: kong:3.9.0
         container_name: kong
@@ -50,6 +66,8 @@ services:
     get-data:
         image: siscc/dotstatsuite-core-get-data:${GET_DATA_IMAGE_TAG}
         depends_on:
+            init-logs:
+                condition: service_completed_successfully
             seed-auth-rules:
                 condition: service_completed_successfully
         container_name: get-data
@@ -196,6 +214,7 @@ services:
     nsiws-demo-hpr:
         image: siscc/sdmxri-nsi-maapi:${NSI_IMAGE_TAG}
         container_name: nsiws-demo-hpr
+        user: app
         ports:
           - "${NSI_HPR_PORT}:8080"
         environment:
@@ -297,6 +316,8 @@ services:
         ports:
           - "${TRANSFER_PORT}:8080"
         depends_on:
+          init-logs:
+            condition: service_completed_successfully
           dbup-data-design:
             condition: service_completed_successfully
           dbup-struct-design:
@@ -333,8 +354,10 @@ services:
         ports:
           - "${AUTH_PORT}:8080"
         depends_on:
+          init-logs:
+            condition: service_completed_successfully
           dbup-common:
-            condition: service_completed_successfully          
+            condition: service_completed_successfully
         networks:
           - dotstat_network
 
