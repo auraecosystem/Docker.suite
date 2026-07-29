@@ -123,23 +123,6 @@ services:
     networks:
       - dotstat_network
 
-  data-viewer:
-    image: siscc/dotstatsuite-data-viewer:${JS_RELEASE_TAG}
-    container_name: data-viewer
-    ports:
-      - "${VIEWER_PORT}:80"
-    environment:
-      CONFIG_URL: http://config
-      DEFAULT_TENANT: ${DEFAULT_TENANT}
-      GA_TOKEN: ${GA_TOKEN}
-      GTM_TOKEN: ${GTM_TOKEN_DV}
-      ROBOTS_POLICY: ${ROBOTS_POLICY_DV}
-      SITE_ENV: ${SITE_ENV}
-    volumes:
-      - "./config/assets:/opt/build/assets"
-    networks:
-      - dotstat_network
-
   sfs:
     image: siscc/dotstatsuite-sdmx-faceted-search:${JS_RELEASE_TAG}
     container_name: sfs
