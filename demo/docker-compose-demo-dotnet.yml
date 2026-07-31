@@ -66,6 +66,7 @@ services:
             DataSpaces__0__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__0__MAXDOPDataDatabaseQuery: 8
             DataSpaces__1__Id: demo-release
+            DataSpaces__1__EnableReleaseManagement: "true"
             DataSpaces__1__SDMXStructureRegistryBaseUrl: http://nsiws-demo-release:8080/rest
             DataSpaces__1__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
             DataSpaces__1__DatabaseCommandTimeoutInSec: 3600
