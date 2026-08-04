@@ -63,6 +63,12 @@ if [ -z "$HOST" ]; then
    fi
 fi
 
+# Load environment variables early: download-config.sh needs CONFIG_DATA_BRANCH, and it runs in a
+# child process, so the variable must be exported ("source" alone does not export). The .env file
+# is re-sourced further down after the host values are written back into it.
+source ./.env
+export CONFIG_DATA_BRANCH
+
 # Display the hostname/ip address that will be applied on configuration files
 COLOR='\033[1;32m'
 NOCOLOR='\033[0m' # No Color

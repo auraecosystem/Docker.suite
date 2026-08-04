@@ -811,6 +811,7 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 > | ROBOTS_POLICY_DV     | webcrawler configuration                                          | all                   |
 > | ROBOTS_POLICY_DE     | webcrawler configuration                                          | all                   |
 > | ROBOTS_POLICY_DLM    | webcrawler configuration                                          | "no index, no follow" |
+> | CONFIG_DATA_BRANCH   | branch of [config-data](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-config-data) cloned as front-end configuration; branch-specific like the image tags (`develop` on develop, `master` on master) | `master` when unset   |
 
 </details>
 
