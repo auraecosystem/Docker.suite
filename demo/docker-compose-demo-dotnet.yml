@@ -459,8 +459,22 @@ services:
         networks:
           - dotstat_network
 
+    smtp4dev:
+        image: rnwood/smtp4dev:v3
+        restart: on-failure
+        ports:
+          - '5000:80'
+        environment:
+          - ServerOptions__Urls=http://*:80
+          - ServerOptions__HostName=smtp4dev
+        volumes:
+          - smtp4dev-data:/smtp4dev
+        networks:
+          - dotstat_network
+
 volumes:
   db-data:
+  smtp4dev-data:
 
 networks:
   dotstat_network:
