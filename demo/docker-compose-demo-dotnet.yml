@@ -60,6 +60,7 @@ services:
             ServiceId: getData
             DefaultDataSpaceId: demo-hpr
             DataSpaces__0__Id: demo-hpr
+            DataSpaces__0__EnableReleaseManagement: "true"
             DataSpaces__0__SDMXStructureRegistryBaseUrl: http://nsiws-demo-hpr:8080/rest
             DataSpaces__0__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
             DataSpaces__0__DatabaseCommandTimeoutInSec: 3600
@@ -73,6 +74,7 @@ services:
             DataSpaces__1__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__1__MAXDOPDataDatabaseQuery: 8
             DataSpaces__2__Id: demo-design
+            DataSpaces__2__EnableReleaseManagement: "true"
             DataSpaces__2__SDMXStructureRegistryBaseUrl: http://nsiws-demo-design:8080/rest
             DataSpaces__2__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
             DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
