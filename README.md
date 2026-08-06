@@ -419,7 +419,7 @@ The file contains definition of a realm with the following details:
 <details>
 <summary>Setting up email address for receiving reports of transactions</summary>
 
-Starting from **kiwi** release the docker-compose includes dummy smtp server with UI (available at port 5000) that acts as catch-all service to view/debug outgoing emails of transfer-service.
+Starting from **kiwi** release the docker-compose includes dummy smtp server with UI (available at port 5010 by default, configurable via `SMTP4DEV_UI_PORT` in `demo/.env`) that acts as catch-all service to view/debug outgoing emails of transfer-service.
 
 > If you are planning to setup your own SMTP mail server at .Net back-end service configuration to receive reports of import and transfer transactions in email, then you can configure your email address now.
 >
