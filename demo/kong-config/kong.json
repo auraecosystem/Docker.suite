@@ -73,6 +73,12 @@
 		  "priority": 90
         },
 		{
+          "name": "ds-availability-v2-route",
+          "expression": "(http.headers.accept ^= \"application/vnd.sdmx.structure+json\" || http.headers.accept ^= \"application/json\" || http.headers.accept ^= \"*/*\") && http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/[vV]2/availability/.+)\"#",
+          "strip_path": false,
+		  "priority": 90
+        },
+		{
           "name": "ds-availableconstraint-route",
           "expression": "http.headers.accept ^= \"application/vnd.sdmx.structure+json\" && http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/availableconstraint/.+)\"#" ,
           "strip_path": false,
