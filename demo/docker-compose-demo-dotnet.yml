@@ -60,18 +60,21 @@ services:
             ServiceId: getData
             DefaultDataSpaceId: demo-hpr
             DataSpaces__0__Id: demo-hpr
+            DataSpaces__0__EnableReleaseManagement: "true"
             DataSpaces__0__SDMXStructureRegistryBaseUrl: http://nsiws-demo-hpr:8080/rest
             DataSpaces__0__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
             DataSpaces__0__DatabaseCommandTimeoutInSec: 3600
             DataSpaces__0__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__0__MAXDOPDataDatabaseQuery: 8
             DataSpaces__1__Id: demo-release
+            DataSpaces__1__EnableReleaseManagement: "true"
             DataSpaces__1__SDMXStructureRegistryBaseUrl: http://nsiws-demo-release:8080/rest
             DataSpaces__1__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
             DataSpaces__1__DatabaseCommandTimeoutInSec: 3600
             DataSpaces__1__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__1__MAXDOPDataDatabaseQuery: 8
             DataSpaces__2__Id: demo-design
+            DataSpaces__2__EnableReleaseManagement: "true"
             DataSpaces__2__SDMXStructureRegistryBaseUrl: http://nsiws-demo-design:8080/rest
             DataSpaces__2__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
             DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
@@ -266,6 +269,7 @@ services:
             ExcludeNonCodedDimensionsDuringConstraintCalculation: "true"
             DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
             SpacesInternal__0__Id: demo-design
+            SpacesInternal__0__SDMXStructureRegistryBaseUrl: http://nsiws-demo-design:8080/rest
             SpacesInternal__0__DotStatSuiteCoreStructDbConnectionString: Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_DESIGN};User=${STRUCT_DB_DESIGN_USER};Password=${STRUCT_DB_DESIGN_PWD};TrustServerCertificate=True;
             SpacesInternal__0__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_DESIGN};User=${DATA_DB_DESIGN_USER};Password=${DATA_DB_DESIGN_PWD};TrustServerCertificate=True;
             SpacesInternal__0__DataImportTimeOutInMinutes: 20
@@ -274,6 +278,7 @@ services:
             SpacesInternal__0__AutoLog2DBLogLevel: "Notice"
             SpacesInternal__0__OptimizedForHighPerformanceReads:
             SpacesInternal__1__Id: demo-release
+            SpacesInternal__1__SDMXStructureRegistryBaseUrl: http://nsiws-demo-release:8080/rest
             SpacesInternal__1__DotStatSuiteCoreStructDbConnectionString: Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_RELEASE};User=${STRUCT_DB_RELEASE_USER};Password=${STRUCT_DB_RELEASE_PWD};TrustServerCertificate=True;
             SpacesInternal__1__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_RELEASE};User=${DATA_DB_RELEASE_USER};Password=${DATA_DB_RELEASE_PWD};TrustServerCertificate=True;
             SpacesInternal__1__DataImportTimeOutInMinutes: 20
@@ -282,6 +287,7 @@ services:
             SpacesInternal__1__AutoLog2DBLogLevel: "Notice"
             SpacesInternal__1__OptimizedForHighPerformanceReads:
             SpacesInternal__2__Id: demo-hpr
+            SpacesInternal__2__SDMXStructureRegistryBaseUrl: http://nsiws-demo-hpr:8080/rest
             SpacesInternal__2__DotStatSuiteCoreStructDbConnectionString: Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_HPR};User=${STRUCT_DB_HPR_USER};Password=${STRUCT_DB_HPR_PWD};TrustServerCertificate=True;
             SpacesInternal__2__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DATA_DB_HPR_USER};Password=${DATA_DB_HPR_PWD};TrustServerCertificate=True;
             SpacesInternal__2__DataImportTimeOutInMinutes: 20
@@ -456,8 +462,22 @@ services:
         networks:
           - dotstat_network
 
+    smtp4dev:
+        image: rnwood/smtp4dev:v3
+        restart: on-failure
+        ports:
+          - '${SMTP4DEV_UI_PORT}:80'
+        environment:
+          - ServerOptions__Urls=http://*:80
+          - ServerOptions__HostName=smtp4dev
+        volumes:
+          - smtp4dev-data:/smtp4dev
+        networks:
+          - dotstat_network
+
 volumes:
   db-data:
+  smtp4dev-data:
 
 networks:
   dotstat_network:

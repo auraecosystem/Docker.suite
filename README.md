@@ -419,7 +419,9 @@ The file contains definition of a realm with the following details:
 <details>
 <summary>Setting up email address for receiving reports of transactions</summary>
 
-> If you are planning to setup SMTP mail server at .Net back-end service configuration to receive reports of import and transfer transactions in email, then you can configure your email address now.
+Starting from **kiwi** release the docker-compose includes dummy smtp server with UI (available at port 5010 by default, configurable via `SMTP4DEV_UI_PORT` in `demo/.env`) that acts as catch-all service to view/debug outgoing emails of transfer-service.
+
+> If you are planning to setup your own SMTP mail server at .Net back-end service configuration to receive reports of import and transfer transactions in email, then you can configure your email address now.
 >
 > If you are planning to use the default _test-admin_ user later on, you can change the user's email address on the Keycloak admininistration interface to yours by doing the following steps:
 >
@@ -811,6 +813,7 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 > | ROBOTS_POLICY_DV     | webcrawler configuration                                          | all                   |
 > | ROBOTS_POLICY_DE     | webcrawler configuration                                          | all                   |
 > | ROBOTS_POLICY_DLM    | webcrawler configuration                                          | "no index, no follow" |
+> | CONFIG_DATA_BRANCH   | branch of [config-data](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-config-data) cloned as front-end configuration; branch-specific like the image tags (`develop` on develop, `master` on master) | `master` when unset   |
 
 </details>
 

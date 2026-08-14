@@ -1,0 +1,38 @@
+# This repo mostly holds docker-compose / demo assets, but it also builds the
+# shared Node base image used by the dotstatsuite JS components (js/node-base).
+# The base-image job below is therefore scoped to changes of its Dockerfile only.
+include:
+  - project: sis-cc/.stat-suite/dotstatsuite-quality-assurance
+    ref: master
+    file: ci-templates/docker.yaml
+
+variables:
+  IMAGE: siscc/dotstatsuite-node-base
+
+stages:
+  - publish
+
+# Build & push siscc/dotstatsuite-node-base.
+#
+# `.release-refs` (from the shared docker.yaml template) provides the dind
+# service, registry login and the tag/push convention (short SHA + latest +
+# branch). We only override the build to point at js/node-base, and restrict the
+# trigger to changes of the base image's Dockerfile so unrelated commits in this
+# repo don't rebuild and republish it.
+build-node-base:
+  extends: .release-refs
+  stage: publish
+  script:
+    - docker pull $IMAGE:latest || true
+    - docker build --cache-from $IMAGE:latest --file js/node-base/Dockerfile --tag $IMAGE:$CI_COMMIT_SHORT_SHA js/node-base
+    - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker tag $IMAGE:$CI_COMMIT_SHORT_SHA $IMAGE:latest
+    - docker push $IMAGE:latest
+    - docker tag $IMAGE:$CI_COMMIT_SHORT_SHA $IMAGE:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE:$CI_COMMIT_REF_NAME
+  only:
+    refs:
+      - develop
+      - master
+    changes:
+      - js/node-base/Dockerfile
