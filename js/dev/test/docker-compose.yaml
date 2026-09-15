@@ -6,7 +6,7 @@ volumes:
 
 services:
   solr:
-    image: solr:9.6
+    image: solr:9.10.1
     container_name: solr-test
     entrypoint:
       - docker-entrypoint.sh

@@ -256,6 +256,10 @@ services:
             auth__claimsMapping__groups: groups
             auth__requireHttps: "false"
             auth__validateIssuer: "false"
+            # Authorisation-Management endpoint that returns the caller's SDMX permissions.
+            # Required when auth is enabled: transfer reads rules from this service rather than
+            # from the common database.
+            auth__sdmxAuthorizationUrl: http://auth-service:8080/1.1/AuthorizationRules/me
             ServiceId: transfer-service-1
             MaxTransferErrorAmount: 0
             DefaultLanguageCode: en
@@ -267,7 +271,6 @@ services:
             MailFrom: noreply@dlm.org
             MaxTextAttributeLength: 150
             ExcludeNonCodedDimensionsDuringConstraintCalculation: "true"
-            DotStatSuiteCoreCommonDbConnectionString: Server=${SQL_SERVER_HOST};Database=${COMMON_DB};User=${COMMON_DB_RO_USER};Password=${COMMON_DB_RO_PWD};TrustServerCertificate=True;
             SpacesInternal__0__Id: demo-design
             SpacesInternal__0__SDMXStructureRegistryBaseUrl: http://nsiws-demo-design:8080/rest
             SpacesInternal__0__DotStatSuiteCoreStructDbConnectionString: Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_DESIGN};User=${STRUCT_DB_DESIGN_USER};Password=${STRUCT_DB_DESIGN_PWD};TrustServerCertificate=True;
