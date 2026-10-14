@@ -111,7 +111,7 @@
             "color": "white",
             "backgroundColor": "#468F0A",
             "label": "demo-hpr",
-            "transferUrl": "http://localhost:93/2",
+            "transferUrl": "http://localhost:93/4",
             "dataExplorerUrl": "http://localhost:7001"
           },
           {
@@ -119,7 +119,7 @@
             "color": "white",
             "backgroundColor": "#606A80",
             "label": "demo-release",
-            "transferUrl": "http://localhost:93/2",
+            "transferUrl": "http://localhost:93/4",
             "dataExplorerUrl": "http://localhost:7001"
           },
           {
@@ -127,7 +127,7 @@
             "color": "white",
             "backgroundColor": "#735667",
             "label": "demo-design",
-            "transferUrl": "http://localhost:93/2",
+            "transferUrl": "http://localhost:93/4",
             "dataExplorerUrl": "http://localhost:7001"
           }
         ]

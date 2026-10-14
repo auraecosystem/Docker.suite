@@ -795,7 +795,7 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 > | PROTOCOL             | Protocol used by services                                         | http                  |
 > | HOST                 | Hostname or ip address of the machine hosting the docker services | localhost             |
 > | DEFAULT_TENANT       | Id of the default tennant                                         | default               |
-> | TRANSFER_API_VERSION | API version of Transfer service                                   | 1.2                   |
+> | TRANSFER_API_VERSION | API version of Transfer service                                   | 4                     |
 > | AUTH_API_VERSION     | API version of Auth service                                       | 1.1                   |
 > | GA_TOKEN             | Google Analytics token                                            | ''                    |
 > | AUTH_PROVIDER        | Name of your authentification service                             | ''                    |
