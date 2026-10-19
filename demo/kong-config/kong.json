@@ -170,6 +170,22 @@
 		  ]
         },
         {
+          "name": "fmr-structure-delete-route",
+          "expression": "http.method == \"DELETE\" && http.path ~ r#\"^/(?<dataspace>fmr-test)/rest/(?<path>.+)\"#",
+          "strip_path": false,
+          "priority": 55,
+          "plugins": [
+            {
+              "name": "request-transformer",
+              "config": {
+                "replace": {
+                  "uri": "/ws/secure/sdmxapi/rest/$(uri_captures.path)"
+                }
+              }
+            }
+          ]
+        },
+        {
           "name": "fmr-explicit-redirect",
           "expression": "http.path ~ r#\"^/(?<dataspace>fmr-test)/fmr/(?<path>.+)\"#",
           "strip_path": false,
