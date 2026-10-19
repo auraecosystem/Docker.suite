@@ -80,6 +80,17 @@ services:
             DataSpaces__2__DatabaseCommandTimeoutInSec: 3600
             DataSpaces__2__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__2__MAXDOPDataDatabaseQuery: 8
+            # Data space whose structures are served by the FMR instance of docker-compose-demo-fmr.yml, read in
+            # SDMX-JSON 2.0, FMR's native dialect, which carries the data structure's link to its metadata structure;
+            # the transfer service uses the same format.
+            DataSpaces__3__Id: fmr-test
+            DataSpaces__3__EnableReleaseManagement: "true"
+            DataSpaces__3__SDMXStructureRegistryBaseUrl: http://fmr-test:8080/ws/public/sdmxapi/rest
+            DataSpaces__3__SDMXStructureRegistryAcceptFormat: application/vnd.sdmx.structure+json;version=2.0.0
+            DataSpaces__3__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_FMR_TEST};User=${DATA_DB_FMR_TEST_USER};Password=${DATA_DB_FMR_TEST_PWD};TrustServerCertificate=True;
+            DataSpaces__3__DatabaseCommandTimeoutInSec: 3600
+            DataSpaces__3__MaxNumberObservationsToSortForPaginatedRequests: 1000000
+            DataSpaces__3__MAXDOPDataDatabaseQuery: 8
             # Authentication & authorization: enforce SDMX permissions on the data endpoints.
             auth__enabled: ${AUTH_ENABLED}
             auth__authority: http://keycloak:8080/realms/${KEYCLOAK_REALM}
@@ -298,6 +309,24 @@ services:
             SpacesInternal__2__AutoLog2DB: "true"
             SpacesInternal__2__AutoLog2DBLogLevel: "Notice"
             SpacesInternal__2__OptimizedForHighPerformanceReads: "true"
+            # Data space whose structures are served by the FMR instance of docker-compose-demo-fmr.yml (SDMX-JSON 2.0,
+            # same format as GetData); the caller's bearer token is forwarded to FMR. FMR answers every language without
+            # an Accept-Language header, so the all-languages header the NSI web service needs is off. The structure
+            # database setting is still required and names the FMR database: the transfer service manages no mapping
+            # sets any more, but the actual content constraint it still writes to that database fails there (no
+            # mapping-store tables), which marks an import as "Error" after the data, its availability and the
+            # structure blob are stored.
+            SpacesInternal__3__Id: fmr-test
+            SpacesInternal__3__SDMXStructureRegistryBaseUrl: http://fmr-test:8080/ws/public/sdmxapi/rest
+            SpacesInternal__3__SDMXStructureRegistryAcceptFormat: application/vnd.sdmx.structure+json;version=2.0.0
+            SpacesInternal__3__SDMXStructureRegistrySendAcceptLanguage: "false"
+            SpacesInternal__3__DotStatSuiteCoreStructDbConnectionString: Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_FMR_TEST};User=${STRUCT_DB_FMR_TEST_USER};Password=${STRUCT_DB_FMR_TEST_PWD};TrustServerCertificate=True;
+            SpacesInternal__3__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_FMR_TEST};User=${DATA_DB_FMR_TEST_USER};Password=${DATA_DB_FMR_TEST_PWD};TrustServerCertificate=True;
+            SpacesInternal__3__DataImportTimeOutInMinutes: 20
+            SpacesInternal__3__DatabaseCommandTimeoutInSec: 1200
+            SpacesInternal__3__AutoLog2DB: "true"
+            SpacesInternal__3__AutoLog2DBLogLevel: "Notice"
+            SpacesInternal__3__OptimizedForHighPerformanceReads:
         volumes:
           - "./logs:/app/logs"
         ports:
@@ -314,6 +343,10 @@ services:
           dbup-data-hpr:
             condition: service_completed_successfully
           dbup-struct-hpr:
+            condition: service_completed_successfully
+          dbup-data-fmr-test:
+            condition: service_completed_successfully
+          grants-fmr-test:
             condition: service_completed_successfully
         networks:
           - dotstat_network
@@ -410,6 +443,49 @@ services:
         container_name: dbup-data-hpr
         environment:
             EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_HPR};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_HPR_USER} --loginPwd ${DATA_DB_HPR_PWD} --force --alterPassword
+        depends_on:
+          db:
+            condition: service_healthy
+        networks:
+          - dotstat_network
+
+    # Databases of the fmr-test data space, whose structures come from the FMR instance of docker-compose-demo-fmr.yml:
+    # the structure database is the database of that instance, created with its login by DbUp like the structure
+    # databases of the other spaces (database, login, DotStatReader/DotStatWriter roles, no tables), and a data database.
+    dbup-struct-fmr-test:
+        image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
+        container_name: dbup-struct-fmr-test
+        environment:
+            EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_FMR_TEST};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_FMR_TEST_USER} --loginPwd ${STRUCT_DB_FMR_TEST_PWD} --force --alterPassword
+        depends_on:
+          db:
+            condition: service_healthy
+        networks:
+          - dotstat_network
+
+    # FMR creates and upgrades its own tables, which the DotStatWriter role given by DbUp does not allow: the login
+    # gets the rights on its schema the way the .Stat data databases give them to their login
+    grants-fmr-test:
+        image: mcr.microsoft.com/mssql/server:2019-CU30-ubuntu-20.04
+        container_name: grants-fmr-test
+        entrypoint: ["/bin/bash", "-c"]
+        command:
+          - >
+            /opt/mssql-tools18/bin/sqlcmd -C -b -S ${SQL_SERVER_HOST} -U ${DB_SA_USER} -P '${DB_SA_PASSWORD}' -d ${STRUCT_DB_FMR_TEST}
+            -Q "GRANT CREATE TABLE, CREATE VIEW TO [${STRUCT_DB_FMR_TEST_USER}]; GRANT CONTROL ON SCHEMA::[dbo] TO [${STRUCT_DB_FMR_TEST_USER}]"
+        depends_on:
+          dbup-struct-fmr-test:
+            condition: service_completed_successfully
+        networks:
+          - dotstat_network
+
+    dbup-data-fmr-test:
+        image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
+        platform: ${DBUP_PLATFORM:-linux/amd64}
+        container_name: dbup-data-fmr-test
+        environment:
+            EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${DATA_DB_FMR_TEST};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --dataDb --loginName ${DATA_DB_FMR_TEST_USER} --loginPwd ${DATA_DB_FMR_TEST_PWD} --force --alterPassword
         depends_on:
           db:
             condition: service_healthy

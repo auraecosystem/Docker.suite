@@ -1,0 +1,80 @@
+# The Fusion Metadata Registry (FMR) instance that serves the structures of the fmr-test data space, on the SQL Server
+# of docker-compose-demo-dotnet.yml, which has to be running: its database and login are created there
+# (dbup-struct-fmr-test and grants-fmr-test), and the transfer and GetData services defined there read the structures
+# of the space from here. Started by start.sh after the .NET services.
+services:
+
+  fmr-test:
+    image: sdmxio/fmr:${FMR_IMAGE_TAG}
+    container_name: fmr-test
+    # fmr.properties is copied in rather than mounted, as FMR rewrites it on the first start with the root user that
+    # the install one-shot creates; the registry URL inside it and the JNDI data source of context.xml read the
+    # SERVER_URL and FMR_DB_* variables
+    command:
+      - sh
+      - -c
+      - mkdir -p /root/SDMX_IO/FMR && cp /fmr-config/fmr.properties /root/SDMX_IO/FMR/ && exec catalina.sh run
+    environment:
+      SERVER_URL: "http://localhost:${FMR_PORT}"
+      # lets fmr-config/tomcat/conf/context.xml read the FMR_DB_* variables
+      CATALINA_OPTS: "-Dorg.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.EnvironmentPropertySource"
+      FMR_DB_URL: "jdbc:sqlserver://${SQL_SERVER_HOST}:1433;databaseName=${STRUCT_DB_FMR_TEST}"
+      FMR_DB_USER: "${STRUCT_DB_FMR_TEST_USER}"
+      FMR_DB_PASSWORD: "${STRUCT_DB_FMR_TEST_PWD}"
+    healthcheck:
+      test: curl --fail http://localhost:8080/ws/fusion/info/product || exit 1
+      timeout: 10s
+      start_period: 30s
+      retries: 10
+    ports:
+      - "${FMR_PORT}:8080"
+    volumes:
+      - ./fmr-config/SDMX_IO/FMR/fmr.properties:/fmr-config/fmr.properties:ro
+      - ./fmr-config/tomcat/conf/context.xml:/usr/local/tomcat/conf/context.xml:ro
+    networks:
+      - dotstat_network
+
+  # does the job of the install wizard on the first start of an empty FMR database (creates the root user of .env and
+  # marks FMR installed), then, on every start:
+  # - registers the instance with the Keycloak realm and client of the .Stat services, so that the caller tokens the
+  #   transfer and GetData services forward, and the DLM sends, are accepted: FMR answers 500 to any bearer token while
+  #   its authentication service is off and 401 to a token of another issuer. The issuer is the public Keycloak URL
+  #   pinned by docker-compose-demo-keycloak.yml; FMR also discovers the signing keys there.
+  # - maps the client id to FMR's Administrator permission. FMR does not use the authorization rules of the .NET
+  #   services: it authorises a bearer token as a machine token of the application named in its azp claim and looks
+  #   its own role mappings up by that application id, ignoring the user and the groups claim (those count for the
+  #   interactive sign-in into the FMR UI only). Every holder of a token of the client can therefore read and write
+  #   structures; mapping the client id to agencies instead of Administrator is the finer option FMR offers.
+  install-fmr-test:
+    image: sdmxio/fmr:${FMR_IMAGE_TAG}
+    container_name: install-fmr-test
+    environment:
+      FMR_URL: "http://fmr-test:8080"
+      FMR_ROOT_USER: "${FMR_ROOT_USER}"
+      FMR_ROOT_PASSWORD: "${FMR_ROOT_PASSWORD}"
+      FMR_OIDC_ISSUER: "http://${KEYCLOAK_HOST}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}"
+      FMR_OIDC_CLIENT_ID: "${KEYCLOAK_CLIENT_ID}"
+      FMR_OIDC_CLIENT_SECRET: "${FMR_OIDC_CLIENT_SECRET:-}"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if curl -s -o /dev/null -w '%{redirect_url}' $$FMR_URL/ | grep -q install.html; then
+          curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X POST -H 'Content-Type: application/json' -d "{\"username\":\"$$FMR_ROOT_USER\",\"password\":\"$$FMR_ROOT_PASSWORD\",\"maxLoginAttempts\":5}" $$FMR_URL/ws/secure/settings/saveRootSecuritySettings | grep -q '"Success"' &&
+          curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X POST -H 'Content-Type: application/json' -d '{}' $$FMR_URL/ws/secure/settings/completeInstall | grep -q '"Success"' &&
+          echo "FMR installed with root user $$FMR_ROOT_USER" || exit 1
+        else
+          echo "FMR already installed"
+        fi
+        curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X POST -H 'Content-Type: application/json' -d "{\"authType\":\"oidc\",\"userDetailsConfig\":{\"retrievalType\":\"oidc\",\"issuerUri\":\"$$FMR_OIDC_ISSUER\",\"clientId\":\"$$FMR_OIDC_CLIENT_ID\",\"clientSecret\":\"$$FMR_OIDC_CLIENT_SECRET\",\"scopes\":\"openid,profile,email\",\"groupClaimName\":\"groups\"},\"groupDetailsConfig\":{}}" $$FMR_URL/ws/secure/settings/security/authservice | grep -q '"Success"' &&
+        echo "FMR authentication service set to OIDC against $$FMR_OIDC_ISSUER (client $$FMR_OIDC_CLIENT_ID)" &&
+        curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X POST -H 'Content-Type: application/json' -d "{\"$$FMR_OIDC_CLIENT_ID\":[\"Administrator\"]}" $$FMR_URL/ws/secure/settings/security/roleMappings > /dev/null &&
+        echo "FMR Administrator permission mapped to the tokens of the client $$FMR_OIDC_CLIENT_ID"
+    depends_on:
+      fmr-test:
+        condition: service_healthy
+    networks:
+      - dotstat_network
+
+networks:
+  dotstat_network:
+    name: dotstat_common_network

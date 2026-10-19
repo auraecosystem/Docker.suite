@@ -33,6 +33,13 @@ services:
     volumes:
       - "./realm:/opt/keycloak/data/import"
     environment:
+        # Fixed public URL of Keycloak: every token then carries this issuer whatever address it was requested
+        # through, which the FMR instance of docker-compose-demo-fmr.yml needs, as it validates the issuer of the
+        # caller tokens forwarded to it (the .NET services do not). KEYCLOAK_HOST has to resolve from the browser
+        # and from the containers alike (host.docker.internal on Docker Desktop, or the machine's host name).
+        # Containers keep their internal address keycloak:8080 for the token and key endpoints (backchannel).
+        KC_HOSTNAME: http://${KEYCLOAK_HOST}:${KEYCLOAK_PORT}
+        KC_HOSTNAME_BACKCHANNEL_DYNAMIC: true
         KC_HOSTNAME_STRICT: false
         KC_HTTP_ENABLED: true
         KC_HEALTH_ENABLED: true
