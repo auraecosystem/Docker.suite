@@ -62,25 +62,25 @@
       "routes": [
         {
           "name": "ds-data-route",
-          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/(?:[vV]2/)?data/.+)\"#",
+          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design|fmr-test)/(?<path>rest/(?:[vV]2/)?data/.+)\"#",
           "strip_path": false,
 		  "priority": 90
         },
 		{
           "name": "ds-availability-v2-route",
-          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/[vV]2/availability/.+)\"#",
+          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design|fmr-test)/(?<path>rest/[vV]2/availability/.+)\"#",
           "strip_path": false,
 		  "priority": 90
         },
 		{
           "name": "ds-availableconstraint-route",
-          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design)/(?<path>rest/availableconstraint/.+)\"#" ,
+          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design|fmr-test)/(?<path>rest/availableconstraint/.+)\"#" ,
           "strip_path": false,
 		  "priority": 90
         },
 		{
           "name": "get-data-explicit-redirect",
-          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design)/get-data/(?<path>.+)\"#",
+          "expression": "http.path ~ r#\"^/(?<dataspace>hpr|release|design|fmr-test)/get-data/(?<path>.+)\"#",
           "strip_path": false,
 		  "priority": 1
         }
@@ -93,7 +93,8 @@
 				"kong.ctx.shared.ds_lookup = {}",
 				"kong.ctx.shared.ds_lookup[\"hpr\"]=\"demo-hpr\"",
 				"kong.ctx.shared.ds_lookup[\"release\"]=\"demo-release\"",
-				"kong.ctx.shared.ds_lookup[\"design\"]=\"demo-design\""
+				"kong.ctx.shared.ds_lookup[\"design\"]=\"demo-design\"",
+				"kong.ctx.shared.ds_lookup[\"fmr-test\"]=\"fmr-test\""
 			]
 		  }
 		},
@@ -114,6 +115,102 @@
 		  "name": "response-transformer",
 		  "config":{
 		    "append": {"headers": ["Server:dotstatsuite-core-getdata"]}
+		  }
+		}
+	  ]
+    },
+	{
+      "name": "fmr-service",
+	  "host": "fmr-test",
+      "port": 8080,
+      "protocol": "http",
+      "retries": 0,
+      "read_timeout": 3600000,
+      "routes": [
+        {
+          "name": "fmr-catch-all-route",
+          "expression": "http.path ~ r#\"^/(?<dataspace>fmr-test)/rest/(?<path>.+)\"#",
+          "strip_path": false,
+		  "priority": 0
+        },
+        {
+          "name": "fmr-v2-route",
+          "expression": "http.path ~ r#\"^/(?<dataspace>fmr-test)/rest/[vV]2/(?<path>.+)\"#",
+          "strip_path": false,
+		  "priority": 50,
+		  "plugins": [
+			{
+			  "name": "request-transformer",
+			  "config": {
+				"replace": {
+				  "uri": "/sdmx/v2/$(uri_captures.path)"
+				}
+			  }
+			}
+		  ]
+        },
+        {
+          "name": "fmr-structure-upload-route",
+          "expression": "http.method == \"POST\" && http.path ~ r#\"^/(?<dataspace>fmr-test)/rest/structure/?$\"#",
+          "strip_path": false,
+		  "priority": 60,
+		  "plugins": [
+			{
+			  "name": "request-transformer",
+			  "config": {
+				"add": {
+				  "headers": ["Action:Replace"]
+				},
+				"replace": {
+				  "uri": "/ws/secure/sdmxapi/rest",
+				  "headers": ["Content-Type:application/xml"]
+				}
+			  }
+			}
+		  ]
+        },
+        {
+          "name": "fmr-explicit-redirect",
+          "expression": "http.path ~ r#\"^/(?<dataspace>fmr-test)/fmr/(?<path>.+)\"#",
+          "strip_path": false,
+		  "priority": 1,
+		  "plugins": [
+			{
+			  "name": "request-transformer",
+			  "config": {
+				"replace": {
+				  "uri": "/$(uri_captures.path)"
+				}
+			  }
+			}
+		  ]
+        }
+      ],
+	  "plugins": [
+		{
+		  "name": "cors",
+		  "config": {
+			"origins": ["*"],
+			"credentials": true,
+			"methods": ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"],
+			"headers": ["Accept", "Accept-Language", "Accept-Version", "Action", "Authorization", "Content-Length", "Content-Type", "Origin", "Range", "X-Range", "X-Requested-With"],
+			"exposed_headers": ["Content-Disposition", "Content-Range", "Location"],
+			"max_age": 3600,
+			"preflight_continue": false
+		  }
+		},
+		{
+		  "name": "request-transformer",
+		  "config": {
+			"replace": {
+			  "uri": "/ws/public/sdmxapi/rest/$(uri_captures.path)"
+			}
+		  }
+		},
+	    {
+		  "name": "response-transformer",
+		  "config":{
+		    "append": {"headers": ["Server:dotstatsuite-fmr"]}
 		  }
 		}
 	  ]

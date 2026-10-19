@@ -45,6 +45,25 @@
             "json": "application/vnd.sdmx.data+json;version=2.0"
           }
         }
+      },
+      "fmr-test": {
+        "label": "fmr-test",
+        "isFMR": true,
+        "hasRangeHeader": true,
+        "supportsReferencePartial": false,
+        "supportsPostLongRequests": false,
+        "hasLastNObservations": true,
+        "url": "http://localhost:8000/fmr-test/rest",
+        "urlv3": "http://localhost:8000/fmr-test/rest/v2",
+        "headers": {
+          "data": {
+            "json": "application/vnd.sdmx.data+json;version=2.0"
+          },
+          "structure": {
+            "json": "application/vnd.sdmx.structure+json;version=1.0.0",
+            "xml": "application/vnd.sdmx.structure+xml;version=2.1"
+          }
+        }
       }
     },
     "datasources": {
@@ -127,6 +146,14 @@
             "color": "white",
             "backgroundColor": "#735667",
             "label": "demo-design",
+            "transferUrl": "http://localhost:93/4",
+            "dataExplorerUrl": "http://localhost:7001"
+          },
+          {
+            "id": "fmr-test",
+            "color": "white",
+            "backgroundColor": "#1F6FB2",
+            "label": "fmr-test",
             "transferUrl": "http://localhost:93/4",
             "dataExplorerUrl": "http://localhost:7001"
           }
