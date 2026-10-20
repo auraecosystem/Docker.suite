@@ -311,16 +311,16 @@ services:
             SpacesInternal__2__OptimizedForHighPerformanceReads: "true"
             # Data space whose structures are served by the FMR instance of docker-compose-demo-fmr.yml (SDMX-JSON 2.0,
             # same format as GetData); the caller's bearer token is forwarded to FMR. FMR answers every language without
-            # an Accept-Language header, so the all-languages header the NSI web service needs is off. The structure
-            # database setting is still required and names the FMR database: the transfer service manages no mapping
-            # sets any more, but the actual content constraint it still writes to that database fails there (no
-            # mapping-store tables), which marks an import as "Error" after the data, its availability and the
-            # structure blob are stored.
+            # an Accept-Language header, so the all-languages header the NSI web service needs is off. No structure
+            # database: FMR has no mapping store, so the data space persists no SDMX 2.1 actual content constraint
+            # (get-data serves the availability from the data database) and the transfer service opens no
+            # structure-database connection for it. This needs a transfer image with that change (TRANSFER_IMAGE_TAG);
+            # an older one fails to write the actual content constraint and marks every import "Error" after the
+            # data, its availability and the structure blob are stored.
             SpacesInternal__3__Id: fmr-test
             SpacesInternal__3__SDMXStructureRegistryBaseUrl: http://fmr-test:8080/ws/public/sdmxapi/rest
             SpacesInternal__3__SDMXStructureRegistryAcceptFormat: application/vnd.sdmx.structure+json;version=2.0.0
             SpacesInternal__3__SDMXStructureRegistrySendAcceptLanguage: "false"
-            SpacesInternal__3__DotStatSuiteCoreStructDbConnectionString: Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_FMR_TEST};User=${STRUCT_DB_FMR_TEST_USER};Password=${STRUCT_DB_FMR_TEST_PWD};TrustServerCertificate=True;
             SpacesInternal__3__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_FMR_TEST};User=${DATA_DB_FMR_TEST_USER};Password=${DATA_DB_FMR_TEST_PWD};TrustServerCertificate=True;
             SpacesInternal__3__DataImportTimeOutInMinutes: 20
             SpacesInternal__3__DatabaseCommandTimeoutInSec: 1200
