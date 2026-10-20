@@ -203,19 +203,7 @@
         }
       ],
 	  "plugins": [
-		{
-		  "name": "cors",
-		  "config": {
-			"origins": ["*"],
-			"credentials": true,
-			"methods": ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"],
-			"headers": ["Accept", "Accept-Language", "Accept-Version", "Action", "Authorization", "Content-Length", "Content-Type", "Origin", "Range", "X-Range", "X-Requested-With"],
-			"exposed_headers": ["Content-Disposition", "Content-Range", "Location"],
-			"max_age": 3600,
-			"preflight_continue": false
-		  }
-		},
-		{
+				{
 		  "name": "request-transformer",
 		  "config": {
 			"replace": {

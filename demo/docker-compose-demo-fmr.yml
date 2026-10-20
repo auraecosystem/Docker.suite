@@ -45,6 +45,9 @@ services:
   #   its own role mappings up by that application id, ignoring the user and the groups claim (those count for the
   #   interactive sign-in into the FMR UI only). Every holder of a token of the client can therefore read and write
   #   structures; mapping the client id to agencies instead of Administrator is the finer option FMR offers.
+  # - sets FMR's CORS settings (table settings_cors) to explicit headers and methods: the default answer with
+  #   Access-Control-Allow-Headers "*" is refused by browsers for a request carrying an Authorization header, which
+  #   stalled the DLM's structure uploads at the preflight. FMR's UI submits the list with a DELETE of the settings path.
   install-fmr-test:
     image: sdmxio/fmr:${FMR_IMAGE_TAG}
     container_name: install-fmr-test
@@ -68,7 +71,9 @@ services:
         curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X POST -H 'Content-Type: application/json' -d "{\"authType\":\"oidc\",\"userDetailsConfig\":{\"retrievalType\":\"oidc\",\"issuerUri\":\"$$FMR_OIDC_ISSUER\",\"clientId\":\"$$FMR_OIDC_CLIENT_ID\",\"clientSecret\":\"$$FMR_OIDC_CLIENT_SECRET\",\"scopes\":\"openid,profile,email\",\"groupClaimName\":\"groups\"},\"groupDetailsConfig\":{}}" $$FMR_URL/ws/secure/settings/security/authservice | grep -q '"Success"' &&
         echo "FMR authentication service set to OIDC against $$FMR_OIDC_ISSUER (client $$FMR_OIDC_CLIENT_ID)" &&
         curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X POST -H 'Content-Type: application/json' -d "{\"$$FMR_OIDC_CLIENT_ID\":[\"Administrator\"]}" $$FMR_URL/ws/secure/settings/security/roleMappings > /dev/null &&
-        echo "FMR Administrator permission mapped to the tokens of the client $$FMR_OIDC_CLIENT_ID"
+        echo "FMR Administrator permission mapped to the tokens of the client $$FMR_OIDC_CLIENT_ID" &&
+        curl -fsS -u "$$FMR_ROOT_USER:$$FMR_ROOT_PASSWORD" -X DELETE -H 'Content-Type: application/json' -d '[{"url":"*","allowCreds":false,"methods":["GET","HEAD","POST","PUT","DELETE","OPTIONS"],"headers":["Accept","Accept-Language","Accept-Version","Action","Authorization","Content-Length","Content-Type","Origin","Range","X-Range","X-Requested-With"],"exposedHeaders":["Content-Disposition","Content-Range","Location"]}]' $$FMR_URL/ws/secure/settings/cors/settings | grep -q '"Success"' &&
+        echo "FMR CORS settings set to explicit headers and methods for every origin"
     depends_on:
       fmr-test:
         condition: service_healthy
