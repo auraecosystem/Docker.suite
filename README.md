@@ -719,7 +719,7 @@ Now you are authenticated and should be able to execute the the methods exposed 
 
 ### FMR structure service (data space fmr-test)
 
-The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-fmr.yml_ docker-compose file adds a fourth data space, _fmr-test_, whose structures are served by a [Fusion Metadata Registry (FMR)](https://www.sdmx.io/tools/fmr/) instance instead of an NSI web service. The FMR instance runs on the MS SQL Server of _docker-compose-demo-dotnet.yml_ and is reachable on http://localhost:8179 (root user `FMR_ROOT_USER` / `FMR_ROOT_PASSWORD` of _.env_).
+The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-fmr.yml_ docker-compose file adds a fourth data space, _fmr-test_, whose structures are served by a [Fusion Metadata Registry (FMR)](https://www.sdmx.io/tools/fmr/) instance instead of an NSI web service. The FMR instance runs on the MS SQL Server of _docker-compose-demo-dotnet.yml_ and is reachable on http://localhost:83 (root user `FMR_ROOT_USER` / `FMR_ROOT_PASSWORD` of _.env_).
 
 - The transfer and GetData services of _docker-compose-demo-dotnet.yml_ are configured with the data space: `SDMXStructureRegistryBaseUrl` points at the public SDMX API of the FMR instance, `SDMXStructureRegistryAcceptFormat` is `application/vnd.sdmx.structure+json;version=2.0.0` (SDMX-JSON 2.0, the native dialect of FMR) in both services, and the transfer service sets `SDMXStructureRegistrySendAcceptLanguage` to `false`, as FMR answers every language without the header.
 - The data space has two databases, created by _docker-compose-demo-dotnet.yml_ like those of the other data spaces: the structure database `STRUCT_DB_FMR_TEST`, which is the database of the FMR instance (DbUp creates it with its login, `grants-fmr-test` gives the login the rights to create FMR's own tables), and the data database `DATA_DB_FMR_TEST`. There is no mapping-store schema: the transfer service manages no mapping sets any more, and the actual content constraint it still writes to the structure database fails there, which marks an import into the space as "Error" after the data, its availability and the structure blob have been stored.
@@ -737,7 +737,7 @@ The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-fmr.yml_ docker-
 >>>
 | Container          | Image                                                               | Description                                                                                   |
 | ------------------ | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| fmr-test           | [sdmxio/fmr](https://hub.docker.com/r/sdmxio/fmr) (`FMR_IMAGE_TAG`) | FMR instance, structure service of the fmr-test data space, web UI and API on http://localhost:8179 |
+| fmr-test           | [sdmxio/fmr](https://hub.docker.com/r/sdmxio/fmr) (`FMR_IMAGE_TAG`) | FMR instance, structure service of the fmr-test data space, web UI and API on http://localhost:83 |
 | install-fmr-test   | sdmxio/fmr                                                          | One-shot: install wizard on the first start, Keycloak registration and role mapping on every start |
 >>>
 
@@ -756,7 +756,7 @@ The databases of the space are created by the one-shots `dbup-struct-fmr-test`, 
 > | Variable                                                              | Description                                                                                                    | Default value                                             |
 > | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 > | FMR_IMAGE_TAG                                                         | Version of the sdmxio/fmr image                                                                                | 12.4.2                                                    |
-> | FMR_PORT                                                              | Port of the FMR instance                                                                                       | 8179                                                      |
+> | FMR_PORT                                                              | Port of the FMR instance                                                                                       | 83                                                      |
 > | FMR_ROOT_USER                                                         | Root (administrator) user of the FMR instance, created on the first start                                      | sdmxuser                                                  |
 > | FMR_ROOT_PASSWORD                                                     | Password of the root user                                                                                      | sdmxpass                                                  |
 > | FMR_OIDC_CLIENT_SECRET                                                | Secret of the Keycloak client the FMR instance registers with (empty for the public client KEYCLOAK_CLIENT_ID) |                                                           |
@@ -1326,7 +1326,7 @@ The TCP ports used by default installation of .Stat Suite v8 are as follows:
 | NSI WS - Design instance          |      80       |
 | NSI WS - Release instance         |      81       |
 | NSI WS - HPR instance             |      82       |
-| FMR - fmr-test instance           |     8179      |
+| FMR - fmr-test instance           |     83      |
 | Transfer service                  |      93       |
 | Kong api gateway                  |      8000     |
 | Authorization Management service  |      94       |
