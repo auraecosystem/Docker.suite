@@ -346,7 +346,7 @@ services:
             condition: service_completed_successfully
           dbup-data-fmr-test:
             condition: service_completed_successfully
-          grants-fmr-test:
+          dbup-struct-fmr-test:
             condition: service_completed_successfully
         networks:
           - dotstat_network
@@ -450,33 +450,18 @@ services:
           - dotstat_network
 
     # Databases of the fmr-test data space, whose structures come from the FMR instance of docker-compose-demo-fmr.yml:
-    # the structure database is the database of that instance, created with its login by DbUp like the structure
-    # databases of the other spaces (database, login, DotStatReader/DotStatWriter roles, no tables), and a data database.
+    # the structure database is the database of that instance, created with its login by the --fmrDb option of DbUp
+    # (database, login, a DotStatWriter role with the rights FMR needs to create and upgrade its own tables, no
+    # tables, no DbUp journal; it needs a dotstatsuite-dbup image that has the option), and a data database.
     dbup-struct-fmr-test:
         image: siscc/dotstatsuite-dbup:${DBUP_IMAGE_TAG}
         platform: ${DBUP_PLATFORM:-linux/amd64}
         container_name: dbup-struct-fmr-test
         environment:
-            EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_FMR_TEST};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --mappingStoreDb --loginName ${STRUCT_DB_FMR_TEST_USER} --loginPwd ${STRUCT_DB_FMR_TEST_PWD} --force --alterPassword
+            EXECUTION_PARAMETERS: upgrade --connectionString Server=${SQL_SERVER_HOST};Database=${STRUCT_DB_FMR_TEST};User=${DB_SA_USER};Password=${DB_SA_PASSWORD};TrustServerCertificate=True; --fmrDb --loginName ${STRUCT_DB_FMR_TEST_USER} --loginPwd ${STRUCT_DB_FMR_TEST_PWD} --force --alterPassword
         depends_on:
           db:
             condition: service_healthy
-        networks:
-          - dotstat_network
-
-    # FMR creates and upgrades its own tables, which the DotStatWriter role given by DbUp does not allow: the login
-    # gets the rights on its schema the way the .Stat data databases give them to their login
-    grants-fmr-test:
-        image: mcr.microsoft.com/mssql/server:2019-CU30-ubuntu-20.04
-        container_name: grants-fmr-test
-        entrypoint: ["/bin/bash", "-c"]
-        command:
-          - >
-            /opt/mssql-tools18/bin/sqlcmd -C -b -S ${SQL_SERVER_HOST} -U ${DB_SA_USER} -P '${DB_SA_PASSWORD}' -d ${STRUCT_DB_FMR_TEST}
-            -Q "GRANT CREATE TABLE, CREATE VIEW TO [${STRUCT_DB_FMR_TEST_USER}]; GRANT CONTROL ON SCHEMA::[dbo] TO [${STRUCT_DB_FMR_TEST_USER}]"
-        depends_on:
-          dbup-struct-fmr-test:
-            condition: service_completed_successfully
         networks:
           - dotstat_network
 

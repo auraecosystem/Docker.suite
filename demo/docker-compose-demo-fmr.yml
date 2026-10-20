@@ -1,6 +1,6 @@
 # The Fusion Metadata Registry (FMR) instance that serves the structures of the fmr-test data space, on the SQL Server
 # of docker-compose-demo-dotnet.yml, which has to be running: its database and login are created there
-# (dbup-struct-fmr-test and grants-fmr-test), and the transfer and GetData services defined there read the structures
+# (dbup-struct-fmr-test, with the --fmrDb option of the DbUp tool), and the transfer and GetData services defined there read the structures
 # of the space from here. Started by start.sh after the .NET services.
 services:
 
