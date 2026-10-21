@@ -450,7 +450,8 @@ services:
           - dotstat_network
 
     # Databases of the fmr-test data space, whose structures come from the FMR instance of docker-compose-demo-fmr.yml:
-    # the structure database is the database of that instance, created with its login by the --fmrDb option of DbUp
+    # the database of that instance (STRUCT_DB_FMR_TEST, FMR's alone: the transfer service registers no structure
+    # database for the space, see SpacesInternal__3 above), created with its login by the --fmrDb option of DbUp
     # (database, login, a DotStatWriter role with the rights FMR needs to create and upgrade its own tables, no
     # tables, no DbUp journal; it needs a dotstatsuite-dbup image that has the option), and a data database.
     dbup-struct-fmr-test:
