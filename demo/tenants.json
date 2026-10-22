@@ -114,6 +114,10 @@
             "agencyId": "OECD"
           }
         ]
+      },
+      "ds-fmr-test": {
+        "dataSpaceId": "fmr-test",
+        "indexed": false
       }
     },
     "scopes": {
@@ -172,12 +176,14 @@
         "spaces": [
           "demo-design",
           "demo-release",
-		      "demo-hpr"
+		      "demo-hpr",
+          "fmr-test"
         ],
         "datasources": [
           "ds-demo-design",
           "ds-demo-release",
-		      "ds-demo-hpr"
+		      "ds-demo-hpr",
+          "ds-fmr-test"
         ]
       }
     }
