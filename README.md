@@ -472,6 +472,8 @@ Location of docker-compose files:
 
 </details>
 
+> **Note for an existing demo:** the first start of the 2022 SQL Server image converts the databases on the `db-data` volume in place, and the 2019 image cannot open them afterwards: it stops with error 948 (a database of version 957 cannot be opened by an engine that supports version 869 and earlier). After a switch to a branch that still pins the 2019 image, either keep the `db` service on `2022-latest` or remove the `db-data` volume and import the data again. The databases keep their compatibility level (150 for databases created on 2019) until the DbUp tool that carries the compatibility-level step raises them to 160 at its next run.
+
 #### Configuration of .Net back-end services
 
 In _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/_ folder there is a _.env_ file containing the environment variables used by _docker-compose-demo-dotnet.yml_ docker-compose file.
