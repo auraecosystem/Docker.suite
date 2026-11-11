@@ -24,7 +24,7 @@ services:
       - solr-data:/var/solr
 
   mongo:
-    image: mongo:7.0.1
+    image: mongo:8.0
     container_name: mongo
     ports:
       - ${MONGO_PORT}:27017
