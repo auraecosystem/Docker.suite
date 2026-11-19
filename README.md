@@ -729,6 +729,8 @@ The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-fmr.yml_ docker-
 
 > FMR validates the issuer of every bearer token it receives, while the .Stat services accept any issuer of the realm. _docker-compose-demo-keycloak.yml_ therefore pins the public URL of Keycloak (`KC_HOSTNAME`, built from `KEYCLOAK_HOST` and `KEYCLOAK_PORT`), so that every token carries the same issuer whatever address it was requested through, and the FMR instance is registered with that issuer. `KEYCLOAK_HOST` must resolve from the browser and from the containers alike, as FMR also reads the signing keys of Keycloak at that address: `host.docker.internal` does both on Docker Desktop, `start.sh <host>` sets a real host name. The containers keep using `keycloak:8080` for the token and key endpoints.
 
+The page [FMR.md](FMR.md) describes the FMR data space in full: the changes made to the demo for it, file by file, its authentication and authorization with a diagram of the request paths, and the upgrade of the FMR version.
+
 #### List of docker containers used in _docker-compose-demo-fmr.yml_
 
 <details>
