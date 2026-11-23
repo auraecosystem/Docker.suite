@@ -81,12 +81,14 @@ services:
             DataSpaces__2__MaxNumberObservationsToSortForPaginatedRequests: 1000000
             DataSpaces__2__MAXDOPDataDatabaseQuery: 8
             # Data space whose structures are served by the FMR instance of docker-compose-demo-fmr.yml, read in
-            # SDMX-JSON 2.0, FMR's native dialect, which carries the data structure's link to its metadata structure;
-            # the transfer service uses the same format.
+            # SDMX-JSON 2.0, FMR's native dialect, which carries the data structure's link to its metadata structure,
+            # and without an Accept-Language header: FMR answers every language without it and HTTP 500 to the
+            # full language list the NSI web service needs; the transfer service uses the same two settings.
             DataSpaces__3__Id: fmr-test
             DataSpaces__3__EnableReleaseManagement: "true"
             DataSpaces__3__SDMXStructureRegistryBaseUrl: http://fmr-test:8080/ws/public/sdmxapi/rest
             DataSpaces__3__SDMXStructureRegistryAcceptFormat: application/vnd.sdmx.structure+json;version=2.0.0
+            DataSpaces__3__SDMXStructureRegistrySendAcceptLanguage: "false"
             DataSpaces__3__DotStatSuiteCoreDataDbConnectionString: Server=${SQL_SERVER_HOST};Database=${DATA_DB_FMR_TEST};User=${DATA_DB_FMR_TEST_USER};Password=${DATA_DB_FMR_TEST_PWD};TrustServerCertificate=True;
             DataSpaces__3__DatabaseCommandTimeoutInSec: 3600
             DataSpaces__3__MaxNumberObservationsToSortForPaginatedRequests: 1000000
