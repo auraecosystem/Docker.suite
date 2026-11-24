@@ -272,10 +272,10 @@ In _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-keycloak.yml_ doc
 
 > Location of docker compose file: \*$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/**docker-compose-demo-keycloak.yml\***
 >
-> | Image name                                                | Version | Description                                        | Official site                                   |
-> | --------------------------------------------------------- | ------- | -------------------------------------------------- | ----------------------------------------------- |
-> | [jboss/keycloak](https://hub.docker.com/r/jboss/keycloak) | 7.0.0   | [Keycloak](https://www.keycloak.org/)              | https://github.com/keycloak/keycloak-containers |
-> | [postgres](https://hub.docker.com/_/postgres)             | 12      | [PostgreSQL database](https://www.postgresql.org/) | https://github.com/docker-library/postgres      |
+> | Image name                                                                | Version  | Description                                        | Official site                                   |
+> | ------------------------------------------------------------------------- | -------- | -------------------------------------------------- | ----------------------------------------------- |
+> | [quay.io/keycloak/keycloak](https://quay.io/repository/keycloak/keycloak) | 26.8.2-3 | [Keycloak](https://www.keycloak.org/)              | https://github.com/keycloak/keycloak            |
+> | [postgres](https://hub.docker.com/_/postgres)                             | 16       | [PostgreSQL database](https://www.postgresql.org/) | https://github.com/docker-library/postgres      |
 
 </details>
 
@@ -291,15 +291,15 @@ You can leave the default values (not in production environments!) or you can ch
 
 > Location of Keycloak service parameters: \*$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/**.env\***
 >
-> | Variable             | Description                                                                        | Default value |
-> | -------------------- | ---------------------------------------------------------------------------------- | ------------- |
-> | KEYCLOAK_USER        | Admin username on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_/auth) | admin         |
-> | KEYCLOAK_PWD         | Admin password on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_/auth) | admin         |
-> | KEYCLOAK_PORT        | HTTP port of Keycloak                                                              | 8080          |
-> | KEYCLOAK_DB          | Name of Keycloak's Postgres database                                               | keycloak      |
-> | KEYCLOAK_DB_USER     | Database username                                                                  | keycloak      |
-> | KEYCLOAK_DB_PASSWORD | Database password                                                                  | password      |
-> | KEYCLOAK_DB_PORT     | Port of Postgres database                                                          | 5432          |
+> | Variable             | Description                                                                   | Default value |
+> | -------------------- | ----------------------------------------------------------------------------- | ------------- |
+> | KEYCLOAK_USER        | Admin username on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_) | admin         |
+> | KEYCLOAK_PASSWORD    | Admin password on Keycloak admin panel (http://_KEYCLOAK_HOST:KEYCLOAK_PORT_) | password      |
+> | KEYCLOAK_PORT        | HTTP port of Keycloak                                                         | 8080          |
+> | KEYCLOAK_DB          | Name of Keycloak's Postgres database                                          | keycloak      |
+> | KEYCLOAK_DB_USER     | Database username                                                             | keycloak      |
+> | KEYCLOAK_DB_PASSWORD | Database password                                                             | password      |
+> | KEYCLOAK_DB_PORT     | Port of Postgres database                                                     | 5432          |
 
 </details>
 
@@ -313,18 +313,18 @@ Start KeyCloak service with the following command:
 $ docker compose -f ./docker-compose-demo-keycloak.yml up
 ```
 
-The keycloak container has started properly if you see the following log entry from keycloak service in the last row:
+The keycloak container has started properly if you see the following log entry from keycloak service:
 
 ```
-INFO  [org.jboss.as] (Controller Boot Thread) WFLYSRV0025: Keycloak 7.0.0 (WildFly Core 9.0.2.Final) started in 24580ms - Started 683 of 988 services (701 services are lazy, passive or on-demand)
+INFO  [io.quarkus] (main) Keycloak 26.8.2 on JVM (powered by Quarkus 3.40.1.1) started in 5.042s. Listening on: http://0.0.0.0:8080. Management interface listening on http://0.0.0.0:9000.
 ```
 
-Please note that it may take a while for Keycloak service to start up.
+Please note that it may take a while for Keycloak service to start up. On the first start, and on the first start after a change of the Keycloak version, it then imports the _demo_ realm or migrates its database, and answers _Bootstrap in progress_ (HTTP 503) until the log entry _Bootstrap completed_ appears.
 
 <details>
 <summary>Further details on what the command does</summary>
 
-> Keycloak services are started in _line 51_ in start.sh.
+> Keycloak services are started in _line 108_ in start.sh.
 >
 > The script creates, starts and attaches to containers of services defined in*$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-keycloak.yml*.
 > This command also aggregates the output of each container and displays them in the terminal window.
@@ -354,12 +354,12 @@ To see if Keycloak works properly or needs additional configuration the admin pa
 
 Please open the admin page in your browser with the following link after applying the hostname or ip address of your server and the keycloak port (by default 8080):
 
-http://_[hostname_or_ip_address_of_your_server]:KEYCLOAK_PORT_/auth
+http://_[hostname_or_ip_address_of_your_server]:KEYCLOAK_PORT_
 
 Apply the hostname or IP address of your machine where the keycloak docker installation is running, e.g.:
-http://dotstat-demo.myorganization.org:8080/auth
+http://dotstat-demo.myorganization.org:8080
 
-On the main page of Keycloak application click on _"Administration Console >"_ link and the login page should appear.
+The link redirects to the administration console of Keycloak and the login page should appear.
 
 <details>
 <summary>In case of <b>HTTPS required</b> message ...</summary>
@@ -378,8 +378,8 @@ On the main page of Keycloak application click on _"Administration Console >"_ l
 > When the script finishes, you should see the following:
 >
 > ```
-> Logging into http://localhost:8080/auth as user admin of realm master
-> Done.
+> Logging into http://localhost:8080 as user admin of realm master
+> "HTTPS Required" flag of Keycloak has been turned off.
 > ```
 >
 > <details>
@@ -389,9 +389,9 @@ On the main page of Keycloak application click on _"Administration Console >"_ l
 > > 
 > > ```sh
 > > #The following commands are executed inside the container by disable-ssl.sh script
-> > cd /opt/jboss/keycloak/bin/
-> > ./kcadm.sh config credentials --server http://localhost:8080/auth --realm master --user \$KEYCLOAK_USER --password \$KEYCLOAK_PASSWORD 
-> > ./kcadm.sh update realms/master -s sslRequired=NONE"
+> > cd /opt/keycloak/bin/
+> > ./kcadm.sh config credentials --server http://localhost:8080 --realm master --user \$KC_BOOTSTRAP_ADMIN_USERNAME --password \$KC_BOOTSTRAP_ADMIN_PASSWORD
+> > ./kcadm.sh update realms/master -s sslRequired=NONE
 > > ```
 >  
 > </details>
@@ -406,7 +406,7 @@ Their default values are _"admin"_ and _"password"_.
 The Keycloak instances import the _demo_ realm upon startup from _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/realm/demo-realm.json_ file.
 The file contains definition of a realm with the following details:
 
-- The id of the realm is _demo_ (http://[hostname_or_ip_address_of_your_server]:8080/auth/admin/master/console/#/realms/demo)
+- The id of the realm is _demo_ (http://[hostname_or_ip_address_of_your_server]:8080/admin/master/console/#/demo)
 - There is a client (application) defined with id _stat-suite_
 - There is a group defined in the realm: _admins_
 - There is one (application) user defined in the realm:
@@ -426,9 +426,9 @@ Starting from **kiwi** release the docker-compose includes dummy smtp server wit
 > If you are planning to use the default _test-admin_ user later on, you can change the user's email address on the Keycloak admininistration interface to yours by doing the following steps:
 >
 > - Login to Keycloak administration interface
-> - Select _demo_ realm (is selected by default)
-> - Manage -> Users -> View all users
-> - Click on id of _test-admin_ user
+> - Select _demo_ realm in the realm list
+> - Open _Users_
+> - Click on the username of _test-admin_ user
 > - On _Details_ tab change _Email_ to your email address
 > - Save your changes by clicking _Save_ button at the bottom of the form.
 >

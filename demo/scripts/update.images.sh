@@ -10,6 +10,5 @@ docker pull siscc/sdmxri-nsi-maapi:master
 docker pull siscc/dotstatsuite-core-transfer:master
 docker pull siscc/dotstatsuite-core-auth-management:master
 docker pull siscc/dotstatsuite-dbup:master
-docker pull siscc/dotstatsuite-keycloak:master
 
 docker images | grep 'siscc\|IMAGE ID' | grep 'master\|IMAGE ID'
