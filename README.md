@@ -465,12 +465,14 @@ Location of docker-compose files:
 | [siscc/dotstatsuite-core-transfer](https://hub.docker.com/r/siscc/dotstatsuite-core-transfer)               | most recent release     | Transfer web service                                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-transfer        |
 | [siscc/dotstatsuite-core-auth-management](https://hub.docker.com/r/siscc/dotstatsuite-core-auth-management) | most recent release     | Authorization Management web service                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-auth-management |
 | [siscc/dotstatsuite-dbup](https://hub.docker.com/r/siscc/dotstatsuite-dbup)                                 | most recent release     | Database initialization/upgrade tool                                                         | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-data-access     |
-| [mcr.microsoft.com/mssql/server](https://hub.docker.com/_/microsoft-mssql-server)                           | 2019-CU30-ubuntu-20.04  | Microsoft SQL Server for Linux                                                               | 
+| [mcr.microsoft.com/mssql/server](https://hub.docker.com/_/microsoft-mssql-server)                           | 2022-latest             | Microsoft SQL Server for Linux                                                               | 
 | [siscc/dotstatsuite-core-get-data](https://hub.docker.com/r/siscc/dotstatsuite-core-get-data)               | most recent release     | GetData web service (sdmx data/availability retrieval in json/csv)                           | https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-getdata         |
 | [kong](https://hub.docker.com/_/kong)                                                                       | 3.9.0                   | Kong api gateway to route traffic between nsi & getData services                             | https://github.com/Kong/kong                                            |
 >>>
 
 </details>
+
+> **Note for an existing demo:** the first start of the 2022 SQL Server image converts the databases on the `db-data` volume in place, and the 2019 image cannot open them afterwards: it stops with error 948 (a database of version 957 cannot be opened by an engine that supports version 869 and earlier). After a switch to a branch that still pins the 2019 image, either keep the `db` service on `2022-latest` or remove the `db-data` volume and import the data again. The databases keep their compatibility level (150 for databases created on 2019) until the DbUp tool that carries the compatibility-level step raises them to 160 at its next run.
 
 #### Configuration of .Net back-end services
 
@@ -795,7 +797,7 @@ You might also need to mount those files in case you dockerize Nginx server. Jus
 > | PROTOCOL             | Protocol used by services                                         | http                  |
 > | HOST                 | Hostname or ip address of the machine hosting the docker services | localhost             |
 > | DEFAULT_TENANT       | Id of the default tennant                                         | default               |
-> | TRANSFER_API_VERSION | API version of Transfer service                                   | 1.2                   |
+> | TRANSFER_API_VERSION | API version of Transfer service                                   | 4                     |
 > | AUTH_API_VERSION     | API version of Auth service                                       | 1.1                   |
 > | GA_TOKEN             | Google Analytics token                                            | ''                    |
 > | AUTH_PROVIDER        | Name of your authentification service                             | ''                    |

@@ -44,7 +44,7 @@
             "color": "white",
             "backgroundColor": "#222222",
             "label": "qa-stable",
-            "transferUrl": "https://transfer-qa.siscc.org/2",
+            "transferUrl": "https://transfer-qa.siscc.org/4",
             "dataExplorerUrl": "http://localhost:7001"
           }
         ]

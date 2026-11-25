@@ -429,7 +429,7 @@ services:
           - dotstat_network
 
     db:
-        image: mcr.microsoft.com/mssql/server:2019-CU30-ubuntu-20.04
+        image: mcr.microsoft.com/mssql/server:2022-latest
         container_name: mssql
         user: root
         ports:
@@ -450,7 +450,7 @@ services:
           - dotstat_network
 
     seed-auth-rules:
-        image: mcr.microsoft.com/mssql/server:2019-CU30-ubuntu-20.04
+        image: mcr.microsoft.com/mssql/server:2022-latest
         container_name: seed-auth-rules
         entrypoint: ["/bin/bash", "-c"]
         command:
