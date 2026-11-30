@@ -5,7 +5,7 @@ services:
         container_name: kong
         user: kong
         environment:
-          KONG_DATABASE: off
+          KONG_DATABASE: "off"
           KONG_NGINX_PROXY_PROXY_BUFFERING: "off"
           KONG_NGINX_PROXY_PROXY_REQUEST_BUFFERING: "off"
           KONG_NGINX_HTTP_CLIENT_BODY_BUFFER_SIZE: "1m"
