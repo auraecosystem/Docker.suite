@@ -45,7 +45,7 @@ The routes of `fmr-service`, all under `/fmr-test/rest/...`:
 | `DELETE .../rest/<type>/<agency>/<id>/<version>` | `DELETE /ws/secure/sdmxapi/rest/<type>/<agency>/<id>/<version>` of FMR |
 | `.../rest/v2/<anything else>` | `/sdmx/v2/<anything else>` of FMR (SDMX 3.0 REST API) |
 | `.../rest/<anything else>` | `/ws/public/sdmxapi/rest/<anything else>` of FMR (SDMX 2.1 REST API, read only) |
-| `/fmr-test/fmr/<path>` | `/<path>` of FMR: its web UI and every other API, a convenience of the demo |
+| `/fmr-test/fmr/<path>` | `/<path>` of FMR with a non-empty path: its APIs and the pages of its web UI, a convenience of the demo; the UI root does not match, and the UI pages load their assets from port 83 anyway, so the web UI is used on port 83 |
 
 The .NET images must have the FMR support: the transfer service from the `develop` build 20.0.47 (optional structure database, [transfer work item 910](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-transfer/-/work_items/910), and SDMX-JSON 2.0 structures, [transfer work item 904](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-transfer/-/work_items/904)), the GetData service from 3.1.125 (SDMX-JSON 2.0 structures, [GetData work item 130](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-getdata/-/work_items/130), and the `SDMXStructureRegistrySendAcceptLanguage` setting, [GetData merge request 173](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-getdata/-/merge_requests/173); a build from 3.1.111 works too, as it sends no `Accept-Language` on SDMX-JSON 2.0 and ignores the setting), and a `siscc/dotstatsuite-dbup` image with the `--fmrDb` option ([data-access merge request 622](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-data-access/-/merge_requests/622); until the `develop` image has it, `DBUP_IMAGE_TAG=cff02865`, the image published by the pipeline of that merge request).
 
@@ -144,7 +144,7 @@ Known limits of the demo setup:
 
 - **Write access is all or nothing per client.** Any user who can get a `stat-suite` token can upload and delete every structure of `fmr-test`, whatever their groups or their .Stat permissions. Mapping the client to agencies narrows it by agency, still not by user.
 - **Permissions set in the DLM do not reach FMR.** The DLM manages the rules of the authorization service, which FMR never asks.
-- **The web UI cannot be switched off.** FMR 12.5.0 has no setting for it, and anonymous visitors can read it. The demo exposes it on port 83 and through the `/fmr-test/fmr/<path>` route of Kong; a public deployment publishes neither and routes only the structure reads.
+- **The web UI cannot be switched off.** FMR 12.5.0 has no setting for it, and anonymous visitors can read it. The demo exposes it on port 83 (through the `/fmr-test/fmr/<path>` route of Kong only its sub-pages answer, not its root, and they load their assets from port 83); a public deployment publishes neither and routes only the structure reads.
 - **Demo credentials are public.** The root user and password are the defaults of `.env`, and the encryption values of `fmr.properties` are committed. Both must change outside a demo.
 
 ---
