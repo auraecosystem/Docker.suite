@@ -1,0 +1,17 @@
+<Context>
+  <!-- url, username and password come from the FMR_DB_* environment variables of the instance in docker-compose-demo-fmr.yml -->
+  <Resource
+    name="fmrdatabase"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
+    url="${FMR_DB_URL}"
+    username="${FMR_DB_USER}"
+    password="${FMR_DB_PASSWORD}"
+    maxTotal="10"
+    minIdle="5"
+    maxWaitMillis="-1"
+    timeBetweenEvictionRunsMillis="7200000"
+    minEvictableIdleTimeMillis="3600000"
+    defaultAutoCommit="false" />
+</Context>

@@ -717,6 +717,69 @@ Now you are authenticated and should be able to execute the the methods exposed 
 
 **Your .Net back-end services setup is complete now.**
 
+### FMR structure service (data space fmr-test)
+
+The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-fmr.yml_ docker-compose file adds a fourth data space, _fmr-test_, whose structures are served by a [Fusion Metadata Registry (FMR)](https://www.sdmx.io/tools/fmr/) instance instead of an NSI web service. The FMR instance runs on the MS SQL Server of _docker-compose-demo-dotnet.yml_ and is reachable on http://localhost:83 (root user `FMR_ROOT_USER` / `FMR_ROOT_PASSWORD` of _.env_).
+
+- The transfer and GetData services of _docker-compose-demo-dotnet.yml_ are configured with the data space: `SDMXStructureRegistryBaseUrl` points at the public SDMX API of the FMR instance, `SDMXStructureRegistryAcceptFormat` is `application/vnd.sdmx.structure+json;version=2.0.0` (SDMX-JSON 2.0, the native dialect of FMR) in both services, and both services set `SDMXStructureRegistrySendAcceptLanguage` to `false`, as FMR answers every language without the header and HTTP 500 to the full language list that the default `true` sends for the NSI web service (the GetData service reads the setting from build 3.1.125, [GetData merge request 173](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-getdata/-/merge_requests/173); an older build sends no header on SDMX-JSON 2.0 whatever the setting).
+- The data space has two databases, created by _docker-compose-demo-dotnet.yml_ like those of the other data spaces: the database of the FMR instance `STRUCT_DB_FMR_TEST` (DbUp creates it with its login with the `--fmrDb` option, which gives the login the rights to create FMR's own tables; `DBUP_IMAGE_TAG` must name a `dotstatsuite-dbup` image that has the option) and the data database `DATA_DB_FMR_TEST`. The transfer service has no structure database for the space: FMR has no mapping store, so `DotStatSuiteCoreStructDbConnectionString` is left unset, the transfer service opens no structure-database connection for the space, persists no SDMX 2.1 actual content constraint for it (the availability GetData serves comes from the data database) and reports the structure database of the space as `not configured` on its health page, staying healthy. `TRANSFER_IMAGE_TAG` must name a `dotstatsuite-core-transfer` image that has the optional structure database ([transfer #910](https://gitlab.com/sis-cc/.stat-suite/dotstatsuite-core-transfer/-/work_items/910)); an older image fails to write the constraint and marks every import into the space as "Error" after the data, its availability and the structure blob have been stored.
+- On the first start of an empty database the `install-fmr-test` one-shot completes the install wizard with the root user of _.env_. On every start it registers the instance with the Keycloak realm and client of the .Stat services (OpenID Connect, `KEYCLOAK_REALM` / `KEYCLOAK_CLIENT_ID`) and maps that client id to the Administrator permission of FMR. FMR does not use the authorization rules of the .NET services: it treats a bearer token as a machine token of the application named in its `azp` claim and authorises it with its own role mapping of that application id, ignoring the user and the groups claim (those only count for an interactive sign-in into the FMR web UI). With this mapping every holder of a token of the `KEYCLOAK_CLIENT_ID` client can read and write structures of the space; map the client id to agencies instead of Administrator in FMR (Settings > Security > Role Mappings) for a finer setup. The one-shot also maps the Keycloak group `FMR_ADMIN_GROUP` (`admins` in the demo realm) to the Administrator permission, which is what a user who signs in to the FMR web UI through Keycloak needs to create or edit artefacts there without elevating to the root user: for that interactive sign-in FMR applies the groups claim of the user.
+- The DLM lists the data space (_demo/tenants.json_, copied into the downloaded JavaScript configuration by _scripts/download-config.sh_, with the `isFMR` flag and the structure media types FMR understands, `application/vnd.sdmx.structure+json;version=1.0.0` and SDMX-ML 2.1). Kong routes its requests under `/fmr-test/rest/...`: data and availability requests go to the GetData service like those of the other data spaces, a structure upload (`POST .../rest/structure`) goes to the secure SDMX API of FMR with the `Action: Replace` header, a structure deletion (`DELETE .../rest/<type>/<agency>/<id>/<version>`) to the same API, every other request goes to its public SDMX API, SDMX 3.0 ones (`rest/v2/...`) to its `/sdmx/v2` API. The install one-shot also sets FMR's own CORS settings (Settings > Security > CORS in its UI) to explicit headers and methods for every origin: with FMR's default answer, `Access-Control-Allow-Headers: *`, browsers refuse the preflight of a request that carries an `Authorization` header, so the DLM's uploads never left the browser. The Data Explorer lists the space as well (`de` scope of _demo/tenants.json_ and a `ds-fmr-test` datasource that is not indexed by the search service, so its dataflows are not on the Data Explorer home page): a dataflow of the space that has data opens from the link the DLM shows next to it, http://localhost:7001/vis?lc=en&df[ds]=fmr-test&df[ag]=<agency>&df[id]=<dataflow>&df[vs]=<version>&av=true, the Data Explorer reading the structures through Kong from FMR with the `headers.structure` media type of the space and the data and availability from the GetData service.
+- FMR applies SDMX strictly: an agency must exist in its agency-scheme hierarchy before a structure of that agency is accepted (`OECD.ECO` is the agency `ECO` of the scheme `OECD:AGENCIES(1.0)`, whose agency `OECD` must be in `SDMX:AGENCIES(1.0)`), while the NSI web service stores agencies as plain identifiers. Upload an agency-scheme file first; the error FMR returns names the missing agency.
+
+> FMR validates the issuer of every bearer token it receives, while the .Stat services accept any issuer of the realm. _docker-compose-demo-keycloak.yml_ therefore pins the public URL of Keycloak (`KC_HOSTNAME`, built from `KEYCLOAK_HOST` and `KEYCLOAK_PORT`), so that every token carries the same issuer whatever address it was requested through, and the FMR instance is registered with that issuer. `KEYCLOAK_HOST` must resolve from the browser and from the containers alike, as FMR also reads the signing keys of Keycloak at that address: `host.docker.internal` does both on Docker Desktop, `start.sh <host>` sets a real host name. The containers keep using `keycloak:8080` for the token and key endpoints.
+
+The page [FMR.md](FMR.md) describes the FMR data space in full: the changes made to the demo for it, file by file, its authentication and authorization with a diagram of the request paths, and the upgrade of the FMR version.
+
+#### List of docker containers used in _docker-compose-demo-fmr.yml_
+
+<details>
+<summary>Docker containers used</summary>
+
+>>>
+| Container          | Image                                                               | Description                                                                                   |
+| ------------------ | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| fmr-test           | [sdmxio/fmr](https://hub.docker.com/r/sdmxio/fmr) (`FMR_IMAGE_TAG`) | FMR instance, structure service of the fmr-test data space, web UI and API on http://localhost:83 |
+| install-fmr-test   | sdmxio/fmr                                                          | One-shot: install wizard on the first start, Keycloak registration and role mapping on every start |
+>>>
+
+The databases of the space are created by the one-shots `dbup-struct-fmr-test` (DbUp with the `--fmrDb` option) and `dbup-data-fmr-test` of _docker-compose-demo-dotnet.yml_.
+
+</details>
+
+#### Configuration of the FMR service
+
+<details>
+<summary>FMR service parameters</summary>
+
+> Location of FMR service parameters:
+> \*$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/**.env\***
+>
+> | Variable                                                              | Description                                                                                                    | Default value                                             |
+> | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+> | FMR_IMAGE_TAG                                                         | Version of the sdmxio/fmr image                                                                                | 12.5.0                                                    |
+> | FMR_PORT                                                              | Port of the FMR instance                                                                                       | 83                                                      |
+> | FMR_ROOT_USER                                                         | Root (administrator) user of the FMR instance, created on the first start                                      | sdmxuser                                                  |
+> | FMR_ROOT_PASSWORD                                                     | Password of the root user                                                                                      | sdmxpass                                                  |
+> | FMR_OIDC_CLIENT_SECRET                                                | Secret of the Keycloak client the FMR instance registers with (empty for the public client KEYCLOAK_CLIENT_ID) |                                                           |
+> | STRUCT_DB_FMR_TEST, STRUCT_DB_FMR_TEST_USER, STRUCT_DB_FMR_TEST_PWD   | Database of the FMR instance of the fmr-test data space (created by DbUp with `--fmrDb`; the transfer service has no structure database for the space), its login and password | FmrTestStructDb, testLoginFmrTestStruct, testLogin(!)Password |
+> | DATA_DB_FMR_TEST, DATA_DB_FMR_TEST_USER, DATA_DB_FMR_TEST_PWD         | Data database of the fmr-test data space, its login and password                                               | FmrTestDataDb, testLoginFmrTestData, testLogin(!)Password |
+> | KEYCLOAK_HOST, HOST                                                   | Public address of Keycloak and of the services, pinned as the issuer of every token; must resolve from the browser and from the containers | host.docker.internal |
+
+</details>
+
+#### Start of the FMR service
+
+The FMR instance is started by _start.sh_ after the .Net back-end services, which have to be running (its database is created on their SQL Server and the instance registers with Keycloak).
+To start or stop it on its own, navigate to _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo_ and execute:
+
+```sh
+$ docker compose -f ./docker-compose-demo-fmr.yml up -d
+$ docker compose -f ./docker-compose-demo-fmr.yml down
+```
+
+**Your FMR structure service setup is complete now.**
+
 ### JavaScript services
 
 The _$DOTSTATSUITE-DOCKER-COMPOSE-ROOT/demo/docker-compose-demo-js.yml_ docker-compose file contains definition of JavaScript based services as well as Solr and Mongo servers:
@@ -1265,6 +1328,7 @@ The TCP ports used by default installation of .Stat Suite v8 are as follows:
 | NSI WS - Design instance          |      80       |
 | NSI WS - Release instance         |      81       |
 | NSI WS - HPR instance             |      82       |
+| FMR - fmr-test instance           |     83      |
 | Transfer service                  |      93       |
 | Kong api gateway                  |      8000     |
 | Authorization Management service  |      94       |

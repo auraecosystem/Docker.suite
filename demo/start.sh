@@ -111,6 +111,9 @@ echo "Starting .Net services using" $DOTNET_COMPOSE_FILE
 compose_cmd -f "$DOTNET_COMPOSE_FILE" up -d --quiet-pull
 enable_nsi_debug_logging
 
+echo "Starting the FMR instance of the fmr-test data space"
+compose_cmd -f docker-compose-demo-fmr.yml up -d --quiet-pull
+
 echo "Starting JS services"
 compose_cmd -f docker-compose-demo-js.yml up -d --quiet-pull
 
